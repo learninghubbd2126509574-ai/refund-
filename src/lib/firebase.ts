@@ -352,7 +352,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   telegramUrl: 'https://t.me/unityearning12',
   supportEmail: 'unityearning13@gmail.com',
   officialHelpline: '+880 1700-000000',
-  maxReviewDays: 20,
+  maxReviewDays: 21,
   lastUpdated: new Date().toISOString().split('T')[0]
 };
 

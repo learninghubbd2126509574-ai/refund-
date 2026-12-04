@@ -14,51 +14,43 @@ export const RefundPolicyCard: React.FC<RefundPolicyCardProps> = ({
   existingRequestId,
 }) => {
   return (
-    <div className="bg-white rounded-xl border border-zinc-200 p-5 sm:p-7 text-left">
+    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 text-left">
       <div className="max-w-3xl">
-        <div className="flex items-center gap-2.5 mb-4">
-          <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0">
+        <div className="flex items-center gap-2.5 mb-3">
+          <div className="w-8 h-8 rounded-lg bg-slate-100 text-[#0F294A] border border-slate-200 flex items-center justify-center shrink-0">
             <ShieldAlert className="w-4 h-4" />
           </div>
-          <h2 className="text-lg sm:text-xl font-bold text-zinc-950">
-            Refund Policy Guidelines
+          <h2 className="text-base sm:text-lg font-bold text-[#0F294A]">
+            Refund Policy Summary
           </h2>
         </div>
 
-        <div className="space-y-3 text-xs sm:text-sm text-zinc-700 leading-relaxed">
-          <p className="font-semibold text-zinc-900 bg-amber-50/70 p-3.5 rounded-lg border border-amber-200">
-            Standard course or admission fee payments are generally non-refundable under unconditional terms.
+        <div className="space-y-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+          <p className="font-semibold text-slate-900 bg-slate-50 p-3 rounded-lg border border-slate-200">
+            Admission fees are generally non-refundable unless supported by verified, documented grounds.
           </p>
 
           <p>
-            However, if you have a genuine and verifiable personal or technical circumstance, you may submit a formal refund request. Every submission undergoes a multi-stage institutional verification audit.
-          </p>
-
-          <p className="text-zinc-600 text-xs sm:text-sm">
-            Submitting a request does not guarantee approval. Final clearance is determined solely after reviewing your submitted reasons, payment proof, and compliance records.
+            Every request undergoes a multi-stage verification audit. Submission does not guarantee approval; clearance depends on verified records and valid payment proof.
           </p>
         </div>
 
-        <div className="mt-5 pt-4 border-t border-zinc-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-zinc-600">
-            <FileCheck className="w-4 h-4 text-zinc-500 shrink-0" />
-            <span>Standard audit processing takes up to 20–24 business days</span>
+        <div className="mt-4 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+            <FileCheck className="w-4 h-4 text-slate-400 shrink-0" />
+            <span>Standard audit window: 21 days</span>
           </div>
 
           <button
             id="policy-accept-and-proceed-btn"
             type="button"
             onClick={onProceed}
-            className={`w-full sm:w-auto h-10 inline-flex items-center justify-center gap-2 px-5 rounded-lg font-semibold text-xs sm:text-sm transition-colors cursor-pointer ${
-              hasExistingRequest
-                ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
-                : 'bg-zinc-900 hover:bg-zinc-800 text-white'
-            }`}
+            className="w-full sm:w-auto h-11 inline-flex items-center justify-center gap-2 px-5 rounded-lg bg-[#0F294A] hover:bg-[#163A66] text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap"
           >
             <span>
               {hasExistingRequest
-                ? `View My Application Status (${existingRequestId || ''})`
-                : 'I Understand, Submit Refund Request'}
+                ? `Track Application (${existingRequestId || ''})`
+                : 'Accept & Submit Request'}
             </span>
             <ArrowRight className="w-4 h-4" />
           </button>

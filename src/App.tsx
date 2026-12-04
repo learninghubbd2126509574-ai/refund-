@@ -29,7 +29,7 @@ import { RejectionModal } from './components/RejectionModal';
 import { SupportVideoModal } from './components/SupportVideoModal';
 import { UnityChatBotModal } from './components/UnityChatBotModal';
 import { RefundPolicyNoticeModal } from './components/RefundPolicyNoticeModal';
-import { calculateReviewTimeline } from './data/stages';
+import { evaluateAutoStageProgression } from './data/stages';
 
 export default function App() {
   const [users, setUsers] = useState<User[]>(INITIAL_USERS);
@@ -98,43 +98,16 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // 4. Time-based Auto-Rejection (20-Day threshold rule)
+  // 4. Automatic day-by-day stage progression across 21-day review cycle (auto-declines at Policy Committee on Day 18)
   useEffect(() => {
     if (!requests || requests.length === 0) return;
-    const nowStr = new Date().toISOString().split('T')[0];
 
     requests.forEach((req) => {
-      if (req.status === 'pending' || req.status === 'in_review') {
-        const { isExpired, daysPassed } = calculateReviewTimeline(req.submissionDate, 20);
-        if (isExpired || daysPassed >= 20) {
-          const autoRejectionNotice = 'Following a thorough evaluation by our internal Audit and Policy Committee, your refund application has been declined. Under institutional policy terms, no verifiable qualifying grounds were established for your request within the 20-business-day review window, and this application has been closed accordingly.';
-
-          const autoRejectedReq: RefundRequest = {
-            ...req,
-            status: 'rejected',
-            currentStageId: 'policy_team_review',
-            rejectionReason: autoRejectionNotice,
-            rejectedBy: 'System Auto-Policy Audit Committee',
-            rejectedRoleBn: '20-Day Policy Reviewer',
-            rejectedDate: `${nowStr} (Auto-Cancelled)`,
-            lastUpdatedDate: nowStr,
-            stageLogs: [
-              ...(req.stageLogs || []),
-              {
-                id: `log-autoreject-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-                stageId: 'policy_team_review',
-                status: 'rejected',
-                reviewedBy: 'System Auto-Policy Audit',
-                reviewerRoleBn: '20-Day Policy Committee',
-                timestamp: nowStr,
-                notes: '20-business-day review threshold reached: application declined due to unmet policy qualification terms.'
-              }
-            ]
-          };
-          updateRefundRequestInDb(autoRejectedReq).catch((err) => {
-            console.error('Failed to auto-reject expired request:', err);
-          });
-        }
+      const progressed = evaluateAutoStageProgression(req);
+      if (progressed) {
+        updateRefundRequestInDb(progressed).catch((err) => {
+          console.error('Failed to auto-progress request:', err);
+        });
       }
     });
   }, [requests]);
@@ -274,7 +247,7 @@ export default function App() {
     : [];
 
   return (
-    <div className="min-h-screen bg-[#fafafa] text-zinc-900 flex flex-col font-['Plus_Jakarta_Sans','Noto_Sans_Bengali',sans-serif]">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col font-['Plus_Jakarta_Sans','Noto_Sans_Bengali',sans-serif]">
 
       {/* Header */}
       <Header
@@ -441,12 +414,12 @@ export default function App() {
         telegramUrl={appSettings.telegramUrl}
       />
 
-      {/* Floating Telegram Support Link */}
+      {/* Floating Telegram Support Link (Desktop) */}
       <a
         href={appSettings.telegramUrl || 'https://t.me/unityearning12'}
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-5 right-5 z-40 w-11 h-11 bg-[#0088cc] hover:bg-[#0077b3] text-white rounded-full shadow-sm border border-white/20 transition-colors flex items-center justify-center"
+        className="hidden sm:flex fixed bottom-5 right-5 z-40 w-11 h-11 bg-[#0F294A] hover:bg-[#163A66] text-white rounded-full shadow-md border border-slate-700/30 transition-colors items-center justify-center"
         aria-label="Telegram Support"
         title="Telegram Support"
       >

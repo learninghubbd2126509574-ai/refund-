@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
 import { User, RefundRequest } from '../types';
 import { RefundPolicyCard } from './RefundPolicyCard';
-import { REFUND_STAGES, getStageIndex, getStageDetails, calculateReviewTimeline } from '../data/stages';
+import {
+  REFUND_STAGES,
+  MAX_REVIEW_DAYS,
+  getStageIndex,
+  getStageDetails,
+  calculateReviewTimeline,
+} from '../data/stages';
 import { ApplicationDetailsModal } from './ApplicationDetailsModal';
 import {
   FileText,
@@ -45,47 +51,40 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const primaryRequest = userRequests[0] || null;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 text-left space-y-6">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 text-left space-y-5">
       {/* Student Profile Header */}
-      <div className="bg-white rounded-xl border border-zinc-200 p-5 sm:p-6">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          {/* User Info */}
-          <div className="flex items-start gap-3.5 sm:gap-4">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-zinc-900 text-white flex items-center justify-center font-bold text-lg sm:text-xl shrink-0">
+          <div className="flex items-start gap-3.5">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#0F294A] text-white flex items-center justify-center font-bold text-lg shrink-0">
               {currentUser.firstName ? currentUser.firstName.charAt(0) : 'U'}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-bold text-zinc-950 truncate">
-                  Welcome, {currentUser.fullName}
+                <h1 className="text-base sm:text-xl font-bold text-[#0F294A] truncate">
+                  {currentUser.fullName}
                 </h1>
                 <span className="text-xs font-medium text-emerald-700">
                   · Verified Student
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-y-1 gap-x-3 text-xs text-zinc-500">
+              <div className="flex flex-wrap items-center gap-y-1 gap-x-3 text-xs text-slate-500">
                 <span className="font-mono tabular-nums">
-                  ID: <strong className="text-zinc-900 font-semibold">{currentUser.studentId}</strong>
+                  ID: <strong className="text-slate-900 font-semibold">{currentUser.studentId}</strong>
                 </span>
-                <span className="text-zinc-300">·</span>
-                <span className="flex items-center gap-1 font-mono tabular-nums">
-                  <Phone className="w-3 h-3 text-zinc-400 shrink-0" />
-                  <span className="truncate">{currentUser.whatsapp}</span>
-                </span>
-                <span className="text-zinc-300">·</span>
-                <span className="flex items-center gap-1">
-                  <Mail className="w-3 h-3 text-zinc-400 shrink-0" />
-                  <span className="truncate">{currentUser.email}</span>
+                <span className="text-slate-300">·</span>
+                <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                  <Phone className="w-3 h-3 text-slate-400 shrink-0" />
+                  <span>{currentUser.whatsapp}</span>
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Primary Actions */}
           <div className="w-full md:w-auto shrink-0">
             {primaryRequest ? (
-              <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+              <div className="grid grid-cols-2 sm:flex items-center gap-2">
                 <button
                   id="dash-view-details-primary-btn"
                   type="button"
@@ -93,20 +92,20 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                     setSelectedRequestForDetails(primaryRequest);
                     setIsDetailsModalOpen(true);
                   }}
-                  className="w-full sm:w-auto h-10 inline-flex items-center justify-center gap-2 px-4 rounded-lg bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-300 font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+                  className="h-11 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <Eye className="w-4 h-4 text-zinc-600" />
-                  <span>View Submitted Details</span>
+                  <Eye className="w-4 h-4 text-slate-500 shrink-0" />
+                  <span>Details</span>
                 </button>
 
                 <button
                   id="dash-track-existing-request-btn"
                   type="button"
                   onClick={() => onSelectRequest(primaryRequest)}
-                  className="w-full sm:w-auto h-10 inline-flex items-center justify-center gap-2 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+                  className="h-11 inline-flex items-center justify-center gap-1.5 px-4 rounded-lg bg-[#0F294A] hover:bg-[#163A66] text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <span>Timeline ({primaryRequest.id})</span>
-                  <ArrowRight className="w-4 h-4 text-emerald-400" />
+                  <span>Track Timeline</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
               </div>
             ) : (
@@ -114,7 +113,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 id="dash-create-new-request-btn"
                 type="button"
                 onClick={onOpenRequestForm}
-                className="w-full sm:w-auto h-10 inline-flex items-center justify-center gap-2 px-5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+                className="w-full sm:w-auto h-11 inline-flex items-center justify-center gap-2 px-5 rounded-lg bg-[#0F294A] hover:bg-[#163A66] text-white font-semibold text-sm transition-colors cursor-pointer whitespace-nowrap"
               >
                 <PlusCircle className="w-4 h-4" />
                 <span>Submit Refund Request</span>
@@ -124,127 +123,95 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
         </div>
       </div>
 
-      {/* 20-Working-Day Official Notice / Rejection Cancellation Notice */}
+      {/* Compact 21-Day Window / Rejection Banner */}
       {primaryRequest && (() => {
-        const { daysPassed, daysRemaining, isExpired } = calculateReviewTimeline(primaryRequest.submissionDate, 20);
+        const { daysPassed, daysRemaining, isExpired } = calculateReviewTimeline(primaryRequest.submissionDate, MAX_REVIEW_DAYS);
         const isRejected = primaryRequest.status === 'rejected';
 
         if (isRejected) {
           return (
-            <div className="p-5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-3 text-left">
+            <div className="p-4 sm:p-5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-3 text-left">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <XCircle className="w-5 h-5 text-rose-700 shrink-0" />
                   <div>
                     <h2 className="font-bold text-sm sm:text-base text-rose-950">
-                      Refund Application Cancelled & Policy Void Notice
+                      Application Declined
                     </h2>
                     <span className="text-xs text-rose-800">
-                      Cancelled at 20-business-day milestone due to unmet qualifying grounds
+                      Closed per {MAX_REVIEW_DAYS}-day institutional audit policy
                     </span>
                   </div>
                 </div>
-
                 <span className="font-mono font-semibold text-xs px-2.5 py-1 rounded-md bg-rose-700 text-white">
                   Declined
                 </span>
               </div>
 
-              <div className="p-3.5 bg-white rounded-lg border border-rose-200 text-xs sm:text-sm text-zinc-800 leading-relaxed space-y-1">
-                <span className="font-semibold text-rose-900 block">
-                  Official Audit Notice
-                </span>
-                <p>
-                  {primaryRequest.rejectionReason ||
-                    'Following institutional policy audit, your refund request has been declined as no verified qualifying grounds were established.'}
-                </p>
+              <div className="p-3 bg-white rounded-lg border border-rose-200 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                {primaryRequest.rejectionReason ||
+                  'Your refund application was declined following institutional audit as no verified qualifying grounds were established.'}
               </div>
 
-              <div className="pt-2.5 border-t border-rose-200 flex items-center justify-between gap-2 flex-wrap text-xs">
-                <span className="text-rose-900 font-medium">
-                  For inquiries or assistance, contact support
-                </span>
-                <div className="flex items-center gap-2">
-                  <a
-                    href={`mailto:${supportEmail}`}
-                    className="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg bg-white border border-rose-200 text-zinc-900 font-semibold hover:bg-zinc-50 transition-colors"
-                  >
-                    <Mail className="w-3.5 h-3.5 text-rose-600" />
-                    <span>Email Support</span>
-                  </a>
-                  <a
-                    href={telegramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg bg-[#0088cc] hover:bg-[#0077b3] text-white font-semibold transition-colors"
-                  >
-                    <MessageCircle className="w-3.5 h-3.5" />
-                    <span>Telegram Support</span>
-                  </a>
-                </div>
+              <div className="flex items-center justify-end gap-2 text-xs">
+                <a
+                  href={`mailto:${supportEmail}`}
+                  className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg bg-white border border-rose-200 text-slate-800 font-semibold hover:bg-slate-50 transition-colors"
+                >
+                  <Mail className="w-3.5 h-3.5 text-rose-600" />
+                  <span>Email</span>
+                </a>
+                <a
+                  href={telegramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg bg-[#0F294A] hover:bg-[#163A66] text-white font-semibold transition-colors"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>Telegram</span>
+                </a>
               </div>
             </div>
           );
         }
 
         return (
-          <div className="p-5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-3 text-left">
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <div className="flex items-center gap-2.5">
-                <Clock className="w-5 h-5 text-amber-700 shrink-0" />
-                <div>
-                  <h2 className="font-bold text-sm sm:text-base text-zinc-950">
-                    Official 20-Business-Day Verification Notice
-                  </h2>
-                  <span className="text-xs text-zinc-600">
-                    Your refund application is processed within a maximum of 20 business days
-                  </span>
-                </div>
+          <div className="p-4 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <Clock className="w-4 h-4 text-[#0F294A] shrink-0" />
+              <div className="text-xs">
+                <span className="font-bold text-[#0F294A] block">
+                  Review Window · {isExpired ? `${MAX_REVIEW_DAYS} Days Complete` : `${daysPassed}/${MAX_REVIEW_DAYS} Days Elapsed`}
+                </span>
+                <span className="text-slate-500">
+                  {isExpired ? 'Audit window elapsed' : `${daysRemaining} days remaining in review cycle`}
+                </span>
               </div>
-
-              <span className={`font-mono tabular-nums font-semibold text-xs px-2.5 py-1 rounded-md border ${
-                isExpired
-                  ? 'bg-rose-50 text-rose-800 border-rose-200'
-                  : 'bg-white text-zinc-800 border-zinc-200'
-              }`}>
-                {isExpired
-                  ? '20 Days Complete'
-                  : `${daysPassed} Days Elapsed · ${daysRemaining} Days Left`}
-              </span>
             </div>
 
-            <p className="text-xs sm:text-sm text-zinc-700 leading-relaxed">
-              Your refund application is thoroughly audited within a maximum of <strong>20 business days</strong>. Upon institutional clearance and verification of all submitted documents, approval is granted for electronic disbursement.
-            </p>
-
-            <div className="pt-2.5 border-t border-amber-200/80 flex items-center justify-between gap-2 flex-wrap text-xs">
-              <span className="text-zinc-600 font-medium">
-                For urgent queries, contact official support
-              </span>
-              <div className="flex items-center gap-2">
-                <a
-                  href={`mailto:${supportEmail}`}
-                  className="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg bg-white border border-zinc-200 text-zinc-800 font-semibold hover:bg-zinc-50 transition-colors"
-                >
-                  <Mail className="w-3.5 h-3.5 text-zinc-500" />
-                  <span>Email Support</span>
-                </a>
-                <a
-                  href={telegramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg bg-[#0088cc] hover:bg-[#0077b3] text-white font-semibold transition-colors"
-                >
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  <span>Telegram Support</span>
-                </a>
-              </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <a
+                href={`mailto:${supportEmail}`}
+                className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-100 transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5 text-slate-500" />
+                <span>Email</span>
+              </a>
+              <a
+                href={telegramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg bg-[#0F294A] hover:bg-[#163A66] text-white text-xs font-semibold transition-colors"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>Telegram</span>
+              </a>
             </div>
           </div>
         );
       })()}
 
-      {/* Featured Refund Tracker Overview */}
+      {/* Progress Tracker Card */}
       {primaryRequest && (() => {
         const currentIndex = getStageIndex(primaryRequest.currentStageId);
         const isRejected = primaryRequest.status === 'rejected';
@@ -254,15 +221,14 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
         const nextStageObj = REFUND_STAGES[currentIndex + 1] || null;
 
         return (
-          <div className="bg-white rounded-xl border border-zinc-200 p-5 sm:p-6 text-left space-y-5">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-200">
+          <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 text-left space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3.5 border-b border-slate-200">
               <div>
-                <div className="flex items-center gap-2 flex-wrap text-xs">
-                  <span className="font-mono tabular-nums font-bold text-zinc-900">
-                    Token #{primaryRequest.id}
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="font-mono tabular-nums font-bold text-[#0F294A]">
+                    #{primaryRequest.id}
                   </span>
-                  <span className="text-zinc-300">·</span>
+                  <span className="text-slate-300">·</span>
                   <span className={`font-semibold ${
                     isRejected
                       ? 'text-rose-700'
@@ -270,108 +236,58 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                       ? 'text-emerald-700'
                       : 'text-amber-700'
                   }`}>
-                    {isRejected
-                      ? 'Declined'
-                      : isCompleted
-                      ? 'Disbursement Completed'
-                      : 'Processing In Progress'}
+                    {isRejected ? 'Declined' : isCompleted ? 'Disbursed' : 'In Progress'}
                   </span>
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-zinc-950 mt-1">
-                  Refund Tracker · 9-Step Pipeline
-                </h3>
+                <h2 className="text-base font-bold text-slate-900 mt-0.5">
+                  Verification Progress
+                </h2>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedRequestForDetails(primaryRequest);
-                    setIsDetailsModalOpen(true);
-                  }}
-                  className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 border border-zinc-300 text-xs font-semibold transition-colors cursor-pointer"
-                >
-                  <Eye className="w-3.5 h-3.5 text-zinc-500" />
-                  <span>Application Info</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onSelectRequest(primaryRequest)}
-                  className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition-colors cursor-pointer"
-                >
-                  <span>Full Timeline</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+              <div className="text-left sm:text-right">
+                <span className="text-[11px] text-slate-500 block">Requested Amount</span>
+                <span className="text-base font-bold font-mono tabular-nums text-[#0F294A]">
+                  BDT {primaryRequest.amount.toLocaleString('en-US')}
+                </span>
               </div>
             </div>
 
-            {/* Progress Bar */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-mono tabular-nums font-semibold text-zinc-800">Step 1: Filed</span>
-                <span className="font-mono tabular-nums font-bold text-zinc-900">
-                  {progressPercent}% Progress
-                </span>
-                <span className="font-mono tabular-nums font-semibold text-zinc-800">Step 9: Payout</span>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-mono tabular-nums">
+                <span className="text-slate-500">Step {currentIndex + 1} of 9</span>
+                <span className="font-bold text-[#0F294A]">{progressPercent}%</span>
               </div>
-
-              <div className="w-full h-2 bg-zinc-100 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                 <div
                   className={`h-full transition-all duration-300 ${
-                    isRejected ? 'bg-rose-600' : 'bg-emerald-700'
+                    isRejected ? 'bg-rose-600' : 'bg-[#0F294A]'
                   }`}
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
             </div>
 
-            {/* Current & Next Stage Hairline Columns */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 border border-zinc-200 rounded-lg text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 border border-slate-200 rounded-lg text-xs">
               <div className="p-3.5">
-                <span className="text-[11px] text-zinc-500 font-medium block mb-0.5 tabular-nums">
-                  Current Stage ({currentIndex + 1}/9)
-                </span>
-                <div className="font-bold text-zinc-950 text-sm truncate">
+                <span className="text-[11px] text-slate-500 block mb-0.5">Current Stage</span>
+                <div className="font-bold text-slate-950 text-sm truncate">
                   {currentStageObj.titleEn || currentStageObj.titleBn}
                 </div>
                 <span className="text-xs text-emerald-700 font-medium">
-                  {isRejected ? 'Declined upon review' : isCompleted ? 'Completed' : 'Verification in progress'}
+                  {isRejected ? 'Declined' : isCompleted ? 'Completed' : 'Under review'}
                 </span>
               </div>
 
               <div className="p-3.5">
-                <span className="text-[11px] text-zinc-500 font-medium block mb-0.5">
-                  Next Stage
-                </span>
-                <div className="font-bold text-zinc-950 text-sm truncate">
+                <span className="text-[11px] text-slate-500 block mb-0.5">Next Milestone</span>
+                <div className="font-bold text-slate-950 text-sm truncate">
                   {nextStageObj ? (nextStageObj.titleEn || nextStageObj.titleBn) : 'Final Payout Complete'}
                 </div>
-                <span className="text-xs text-zinc-500 font-medium tabular-nums">
-                  {nextStageObj ? `Step ${nextStageObj.stepNumber} / 9` : 'Final Stage'}
+                <span className="text-xs text-slate-500 font-medium tabular-nums">
+                  {nextStageObj ? `Step ${nextStageObj.stepNumber} of 9` : 'Final Step'}
                 </span>
               </div>
             </div>
-
-            {/* Assigned Team Leader & Trainer Row */}
-            {(primaryRequest.teamLeaderName || primaryRequest.teamTrainerName) && (
-              <div className="pt-3 border-t border-zinc-200 text-xs flex flex-wrap items-center gap-x-6 gap-y-2 text-zinc-700">
-                <div>
-                  <span className="text-zinc-500">Team Leader: </span>
-                  <strong className="text-zinc-950 font-semibold">{primaryRequest.teamLeaderName || '—'}</strong>
-                  {primaryRequest.teamLeaderWhatsapp && (
-                    <span className="font-mono tabular-nums text-zinc-500 ml-1">({primaryRequest.teamLeaderWhatsapp})</span>
-                  )}
-                </div>
-                <div>
-                  <span className="text-zinc-500">Trainer: </span>
-                  <strong className="text-zinc-950 font-semibold">{primaryRequest.teamTrainerName || '—'}</strong>
-                  {primaryRequest.teamTrainerWhatsapp && (
-                    <span className="font-mono tabular-nums text-zinc-500 ml-1">({primaryRequest.teamTrainerWhatsapp})</span>
-                  )}
-                </div>
-              </div>
-            )}
           </div>
         );
       })()}
@@ -380,51 +296,39 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
       {userRequests.length === 0 && (
         <section aria-label="Refund Policy Notice">
           <RefundPolicyCard
-            onProceed={() => {
-              if (userRequests.length > 0) {
-                onSelectRequest(userRequests[0]);
-              } else {
-                onOpenRequestForm();
-              }
-            }}
-            hasExistingRequest={userRequests.length > 0}
-            existingRequestId={userRequests[0]?.id}
+            onProceed={onOpenRequestForm}
+            hasExistingRequest={false}
           />
         </section>
       )}
 
-      {/* Student's Refund Requests List */}
+      {/* Application List */}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-emerald-700" />
-            <h2 className="text-base sm:text-lg font-bold text-zinc-950">
-              Refund Request History & Status
-            </h2>
-          </div>
-          <span className="text-xs font-medium text-zinc-500 tabular-nums">
-            Total Applications: {userRequests.length}
-          </span>
+          <h2 className="text-sm sm:text-base font-bold text-[#0F294A] flex items-center gap-2">
+            <FileText className="w-4 h-4 text-[#0F294A]" />
+            <span>Applications ({userRequests.length})</span>
+          </h2>
         </div>
 
         {userRequests.length === 0 ? (
-          <div className="bg-white rounded-xl border border-dashed border-zinc-300 p-10 text-center">
-            <div className="w-11 h-11 rounded-lg bg-zinc-100 text-zinc-500 flex items-center justify-center mx-auto mb-3">
+          <div className="bg-white rounded-xl border border-dashed border-slate-300 p-8 sm:p-10 text-center">
+            <div className="w-10 h-10 rounded-lg bg-slate-100 text-slate-500 flex items-center justify-center mx-auto mb-3">
               <FileText className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-zinc-900 mb-1">
-              No Active Refund Request Found
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 mb-1">
+              No Refund Applications Submitted
             </h3>
-            <p className="text-xs sm:text-sm text-zinc-500 max-w-md mx-auto mb-5">
-              Please review the policy guidelines above and click "Submit Refund Request" to file your formal refund application.
+            <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mb-5">
+              Review the policy above and click below to submit your application.
             </p>
             <button
               type="button"
               onClick={onOpenRequestForm}
-              className="h-10 inline-flex items-center gap-2 px-5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+              className="w-full sm:w-auto h-11 inline-flex items-center justify-center gap-2 px-5 rounded-lg bg-[#0F294A] hover:bg-[#163A66] text-white text-sm font-semibold transition-colors cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>Start Refund Application</span>
+              <span>Start Application</span>
             </button>
           </div>
         ) : (
@@ -437,16 +341,15 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               return (
                 <div
                   key={req.id}
-                  className="bg-white rounded-xl border border-zinc-200 p-5 sm:p-6 text-left"
+                  className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 text-left"
                 >
-                  <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
-                    {/* Left Details */}
+                  <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                     <div className="space-y-3 flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap text-xs">
-                        <span className="font-mono tabular-nums font-bold text-zinc-950">
+                        <span className="font-mono tabular-nums font-bold text-[#0F294A]">
                           {req.id}
                         </span>
-                        <span className="text-zinc-300">·</span>
+                        <span className="text-slate-300">·</span>
                         <span className={`font-semibold ${
                           isRejected
                             ? 'text-rose-700'
@@ -462,39 +365,34 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                             ? 'Disbursement Issued'
                             : req.status === 'approved'
                             ? 'Approved'
-                            : 'Pending / Under Review'}
+                            : 'Under Review'}
                         </span>
-                        <span className="text-zinc-300">·</span>
-                        <span className="text-zinc-500 tabular-nums">
-                          Submitted: {req.submissionDate}
+                        <span className="text-slate-300">·</span>
+                        <span className="text-slate-500 tabular-nums">
+                          {req.submissionDate}
                         </span>
                       </div>
 
                       <div>
-                        <h3 className="text-base font-bold text-zinc-950">
+                        <h3 className="text-sm sm:text-base font-bold text-slate-950">
                           {req.reasonCategory || 'Course Refund'}
                         </h3>
-                        <p className="text-xs sm:text-sm text-zinc-600 line-clamp-2 leading-relaxed mt-1">
-                          <strong className="text-zinc-800 font-semibold">Reason: </strong> {req.reasonDetail}
+                        <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed mt-1">
+                          {req.reasonDetail}
                         </p>
                       </div>
 
-                      {/* Payment Proof, TrxID & Handwritten Preview Row */}
-                      <div className="pt-3 border-t border-zinc-200 flex flex-wrap items-center justify-between gap-3 text-xs">
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-zinc-700">
+                      {/* Payment Proof & Letter */}
+                      <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-700">
                           <span className="inline-flex items-center gap-1.5">
-                            <Receipt className="w-3.5 h-3.5 text-zinc-400" />
-                            <span>Payment Method:</span>
-                            <strong className="uppercase font-semibold text-zinc-950">
+                            <Receipt className="w-3.5 h-3.5 text-slate-400" />
+                            <strong className="uppercase font-semibold text-slate-900">
                               {req.paidMethod || 'bKash'}
                             </strong>
                           </span>
-
-                          <span className="inline-flex items-center gap-1.5 font-mono tabular-nums">
-                            <span className="font-sans text-zinc-500">TrxID:</span>
-                            <strong className="font-bold text-emerald-800 tracking-wide">
-                              {req.paymentTransactionId || req.transactionId || 'Not provided'}
-                            </strong>
+                          <span className="font-mono tabular-nums">
+                            TrxID: <strong className="text-[#0F294A]">{req.paymentTransactionId || req.transactionId || 'N/A'}</strong>
                           </span>
                         </div>
 
@@ -503,10 +401,9 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                             <button
                               type="button"
                               onClick={() => setZoomedImageUrl(req.paymentProofUrl || null)}
-                              className="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-zinc-50 hover:bg-zinc-100 text-zinc-800 font-medium border border-zinc-200 text-xs transition-colors cursor-pointer"
-                              title="View full payment screenshot"
+                              className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-800 font-medium border border-slate-200 text-xs transition-colors cursor-pointer"
                             >
-                              <ImageIcon className="w-3.5 h-3.5 text-emerald-700" />
+                              <ImageIcon className="w-3.5 h-3.5 text-[#0F294A]" />
                               <span>Payment Screenshot</span>
                             </button>
                           )}
@@ -515,37 +412,33 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                             <button
                               type="button"
                               onClick={() => setZoomedImageUrl(req.handwrittenApplicationUrl || null)}
-                              className="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-zinc-50 hover:bg-zinc-100 text-zinc-800 font-medium border border-zinc-200 text-xs transition-colors cursor-pointer"
-                              title="View handwritten application"
+                              className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-800 font-medium border border-slate-200 text-xs transition-colors cursor-pointer"
                             >
-                              <FileText className="w-3.5 h-3.5 text-emerald-700" />
-                              <span>Handwritten Letter</span>
+                              <FileText className="w-3.5 h-3.5 text-[#0F294A]" />
+                              <span>Letter</span>
                             </button>
                           )}
                         </div>
                       </div>
 
-                      <div className="pt-2 border-t border-zinc-100 flex items-center justify-between gap-2 text-xs text-zinc-600">
-                        <span>Current Stage:</span>
-                        <span className="font-semibold text-zinc-900">
+                      <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-600">
+                        <span>Stage:</span>
+                        <span className="font-semibold text-slate-900">
                           {stageInfo?.titleEn || stageInfo?.titleBn || req.currentStageId}
-                          {(stageInfo?.responsibleRoleEn || stageInfo?.responsibleRoleBn)
-                            ? ` (${stageInfo.responsibleRoleEn || stageInfo.responsibleRoleBn})`
-                            : ''}
                         </span>
                       </div>
                     </div>
 
                     {/* Right Amount & Actions */}
-                    <div className="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end justify-between gap-3 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 lg:border-l border-zinc-200 lg:pl-5">
+                    <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-between gap-3 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 lg:border-l border-slate-200 lg:pl-5">
                       <div className="text-left lg:text-right">
-                        <span className="text-xs text-zinc-500 font-medium block">Requested Refund Amount</span>
-                        <span className="text-xl font-bold text-emerald-800 font-mono tabular-nums">
+                        <span className="text-xs text-slate-500 block">Refund Amount</span>
+                        <span className="text-lg sm:text-xl font-bold text-[#0F294A] font-mono tabular-nums">
                           BDT {req.amount.toLocaleString('en-US')}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <button
                           id={`view-details-${req.id}`}
                           type="button"
@@ -553,10 +446,10 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                             setSelectedRequestForDetails(req);
                             setIsDetailsModalOpen(true);
                           }}
-                          className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg bg-white hover:bg-zinc-50 text-zinc-800 text-xs font-semibold border border-zinc-300 transition-colors cursor-pointer"
+                          className="flex-1 sm:flex-initial h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold border border-slate-300 transition-colors cursor-pointer"
                         >
-                          <Eye className="w-3.5 h-3.5 text-zinc-500" />
-                          <span>Full Details</span>
+                          <Eye className="w-3.5 h-3.5 text-slate-500" />
+                          <span>Details</span>
                         </button>
 
                         {isRejected && (
@@ -564,10 +457,10 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                             id={`view-rejection-${req.id}`}
                             type="button"
                             onClick={() => onOpenRejectionModal(req)}
-                            className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold border border-rose-200 transition-colors cursor-pointer"
+                            className="flex-1 sm:flex-initial h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold border border-rose-200 transition-colors cursor-pointer"
                           >
                             <XCircle className="w-3.5 h-3.5" />
-                            <span>Rejection Reason</span>
+                            <span>Reason</span>
                           </button>
                         )}
 
@@ -575,7 +468,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                           id={`track-btn-${req.id}`}
                           type="button"
                           onClick={() => onSelectRequest(req)}
-                          className="h-9 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition-colors cursor-pointer"
+                          className="flex-1 sm:flex-initial h-10 inline-flex items-center justify-center gap-1.5 px-4 rounded-lg bg-[#0F294A] hover:bg-[#163A66] text-white text-xs font-semibold transition-colors cursor-pointer"
                         >
                           <span>Timeline</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -590,7 +483,6 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
         )}
       </section>
 
-      {/* Submitted Application Full Details Modal */}
       <ApplicationDetailsModal
         isOpen={isDetailsModalOpen}
         request={selectedRequestForDetails}
@@ -599,32 +491,31 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
         telegramUrl={telegramUrl}
       />
 
-      {/* Zoomed Image Lightbox Modal */}
       {zoomedImageUrl && (
         <div
-          className="fixed inset-0 z-50 bg-zinc-950/75 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-[2px] flex items-center justify-center p-4"
           onClick={() => setZoomedImageUrl(null)}
         >
           <div
-            className="bg-white rounded-2xl p-4 max-w-2xl max-h-[90vh] overflow-hidden flex flex-col relative shadow-lg border border-zinc-200"
+            className="bg-white rounded-2xl p-4 max-w-2xl w-full max-h-[90dvh] overflow-hidden flex flex-col relative shadow-lg border border-slate-200"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-zinc-200">
-              <span className="text-xs font-bold text-zinc-900">Attached Document Preview</span>
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
+              <span className="text-xs font-bold text-slate-900">Document Preview</span>
               <button
                 type="button"
                 onClick={() => setZoomedImageUrl(null)}
-                className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 cursor-pointer"
+                className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
                 aria-label="Close preview"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="overflow-auto flex-1 flex items-center justify-center bg-zinc-950 rounded-xl p-2">
+            <div className="overflow-auto flex-1 flex items-center justify-center bg-slate-950 rounded-xl p-2">
               <img
                 src={zoomedImageUrl}
                 alt="Zoomed document"
-                className="max-h-[75vh] w-auto object-contain rounded"
+                className="max-h-[70dvh] w-auto object-contain rounded"
               />
             </div>
             <div className="pt-3 flex items-center justify-end gap-2">
@@ -632,15 +523,15 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 href={zoomedImageUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-9 px-3.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors"
+                className="h-10 px-4 rounded-lg bg-[#0F294A] hover:bg-[#163A66] text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-colors"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span>Open Full Size</span>
+                <span>Open Full</span>
               </a>
               <button
                 type="button"
                 onClick={() => setZoomedImageUrl(null)}
-                className="h-9 px-3.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-semibold text-xs cursor-pointer"
+                className="h-10 px-4 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs cursor-pointer"
               >
                 Close
               </button>

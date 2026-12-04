@@ -62,8 +62,13 @@ export async function compressImageFile(
 
           ctx.drawImage(img, 0, 0, width, height);
 
-          // Export compressed JPEG
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+          // Export compressed JPEG and scale down quality if needed for Firestore 1MB safety
+          let currentQuality = quality;
+          let compressedDataUrl = canvas.toDataURL('image/jpeg', currentQuality);
+          while (compressedDataUrl.length > 280000 && currentQuality > 0.3) {
+            currentQuality = Math.max(0.25, currentQuality - 0.12);
+            compressedDataUrl = canvas.toDataURL('image/jpeg', currentQuality);
+          }
           resolve(compressedDataUrl);
         } catch {
           // Fallback to original data URL if canvas tainted or error
