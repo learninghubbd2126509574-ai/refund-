@@ -342,10 +342,13 @@ const SETTINGS_COLLECTION = 'app_settings';
 const SETTINGS_DOC_ID = 'general_config';
 const CACHED_SETTINGS_KEY = 'ue_app_settings_cache_v1';
 
+export const DEFAULT_LOGO_URL = '/assets/aistudio/FB_IMG_1794220694511_d10738d6.jpg';
+
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   id: SETTINGS_DOC_ID,
+  logoUrl: DEFAULT_LOGO_URL,
   supportVideoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-  supportVideoTitle: 'রিফান্ড আবেদন ও ট্র্যাকিং সম্পর্কিত অফিসিয়াল ভিডিও গাইডলাইন',
+  supportVideoTitle: 'Official Refund Application & Tracking Video Guide',
   telegramUrl: 'https://t.me/unityearning12',
   supportEmail: 'unityearning13@gmail.com',
   officialHelpline: '+880 1700-000000',
@@ -359,7 +362,11 @@ export function getLocalCachedSettings(): AppSettings {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.supportVideoUrl) {
-        return parsed;
+        return {
+          ...DEFAULT_APP_SETTINGS,
+          ...parsed,
+          logoUrl: parsed.logoUrl || DEFAULT_LOGO_URL,
+        };
       }
     }
   } catch (e) {
@@ -377,7 +384,7 @@ export function saveLocalCachedSettings(settings: AppSettings) {
 }
 
 /**
- * Real-time listener for App Settings (e.g. YouTube Support Video URL)
+ * Real-time listener for App Settings (e.g. Logo URL & YouTube Support Video URL)
  */
 export function subscribeToAppSettings(callback: (settings: AppSettings) => void): Unsubscribe {
   const cached = getLocalCachedSettings();
@@ -388,7 +395,12 @@ export function subscribeToAppSettings(callback: (settings: AppSettings) => void
     settingsDocRef,
     (docSnap) => {
       if (docSnap.exists()) {
-        const data = docSnap.data() as AppSettings;
+        const rawData = docSnap.data() as AppSettings;
+        const data: AppSettings = {
+          ...DEFAULT_APP_SETTINGS,
+          ...rawData,
+          logoUrl: rawData.logoUrl || DEFAULT_LOGO_URL,
+        };
         saveLocalCachedSettings(data);
         callback(data);
       } else {

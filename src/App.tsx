@@ -1,20 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { User, RefundRequest, AppSettings } from './types';
-import { 
-  loadCurrentUser, 
+import {
+  loadCurrentUser,
   saveCurrentUser,
-  INITIAL_USERS 
+  INITIAL_USERS
 } from './data/mockData';
-import { 
-  subscribeToRequests, 
-  subscribeToUsers, 
+import {
+  subscribeToRequests,
+  subscribeToUsers,
   subscribeToAppSettings,
-  saveRefundRequestToDb, 
-  updateRefundRequestInDb, 
+  saveRefundRequestToDb,
+  updateRefundRequestInDb,
   saveUserToDb,
   deleteUserFromDb,
   saveAppSettingsToDb,
-  DEFAULT_APP_SETTINGS
+  DEFAULT_APP_SETTINGS,
+  DEFAULT_LOGO_URL
 } from './lib/firebase';
 import { Header } from './components/Header';
 import { LandingPage } from './components/LandingPage';
@@ -48,26 +49,27 @@ export default function App() {
   // Modals & Active Selections
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register' | 'admin'>('login');
-  
+
   const [successModalOpen, setSuccessModalOpen] = useState(false);
   const [justSubmittedRequest, setJustSubmittedRequest] = useState<RefundRequest | null>(null);
 
   const [activeRequestForTimeline, setActiveRequestForTimeline] = useState<RefundRequest | null>(null);
-  
+
   const [rejectionModalOpen, setRejectionModalOpen] = useState(false);
   const [rejectionModalRequest, setRejectionModalRequest] = useState<RefundRequest | null>(null);
 
   const [supportVideoModalOpen, setSupportVideoModalOpen] = useState(false);
   const [chatBotOpen, setChatBotOpen] = useState(false);
 
-  // Policy Notice Modal: shows automatically whenever link is opened/visited
+  // Policy Notice Modal: compact Bengali-only notice shown upon opening the portal
   const [policyNoticeModalOpen, setPolicyNoticeModalOpen] = useState(true);
 
-  // 1. Subscribe to Live Firestore database for Refund Requests (Real-time sync across devices)
+  const activeLogoUrl = appSettings.logoUrl || DEFAULT_LOGO_URL;
+
+  // 1. Subscribe to Live Firestore database for Refund Requests
   useEffect(() => {
     const unsubscribe = subscribeToRequests((liveRequests) => {
       setRequests(liveRequests);
-      // If currently viewing a timeline, keep it updated in real-time
       setActiveRequestForTimeline((currentActive) => {
         if (!currentActive) return null;
         const matching = liveRequests.find((r) => r.id === currentActive.id);
@@ -87,7 +89,7 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // 3. Subscribe to Live Firestore database for App Settings (Support Video URL, etc.)
+  // 3. Subscribe to Live Firestore database for App Settings (Logo URL, Support Video URL, etc.)
   useEffect(() => {
     const unsubscribe = subscribeToAppSettings((liveSettings) => {
       setAppSettings(liveSettings);
@@ -97,7 +99,6 @@ export default function App() {
   }, []);
 
   // 4. Time-based Auto-Rejection (20-Day threshold rule)
-  // Automatically cancels/rejects refund requests that reach 20 days without approval
   useEffect(() => {
     if (!requests || requests.length === 0) return;
     const nowStr = new Date().toISOString().split('T')[0];
@@ -106,16 +107,16 @@ export default function App() {
       if (req.status === 'pending' || req.status === 'in_review') {
         const { isExpired, daysPassed } = calculateReviewTimeline(req.submissionDate, 20);
         if (isExpired || daysPassed >= 20) {
-          const autoRejectionNotice = `আমাদের অভ্যন্তরীণ অডিট ও পলিসি কমিটির পুঙ্খানুপুঙ্খ পর্যালোচনা শেষে আপনার রিফান্ড আবেদনটি বাতিল করা হয়েছে। রিফান্ড পলিসির নির্ধারিত শর্তাবলী অনুযায়ী আপনার দাখিলকৃত আবেদনের সপক্ষে কোনো সুনির্দিষ্ট ও প্রমাণযোগ্য যৌক্তিক কারণ পাওয়া যায়নি। ফলে ২০ কার্যদিবসের মাথায় প্রাতিষ্ঠানিক নীতিমালার আওতায় আপনার রিফান্ড রিকোয়েস্টটি বাতিল গণ্য করা হলো এবং এই আবেদনের রিফান্ড পলিসি বাদ/বাতিল ঘোষণা করা হলো।`;
-          
+          const autoRejectionNotice = 'Following a thorough evaluation by our internal Audit and Policy Committee, your refund application has been declined. Under institutional policy terms, no verifiable qualifying grounds were established for your request within the 20-business-day review window, and this application has been closed accordingly.';
+
           const autoRejectedReq: RefundRequest = {
             ...req,
             status: 'rejected',
             currentStageId: 'policy_team_review',
             rejectionReason: autoRejectionNotice,
-            rejectedBy: 'সিস্টেম অটো-পলিসি অডিট কমিটি',
-            rejectedRoleBn: '২০-দিন পলিসি রিভিউয়ার',
-            rejectedDate: `${nowStr} (অটো-ক্যান্সেল)`,
+            rejectedBy: 'System Auto-Policy Audit Committee',
+            rejectedRoleBn: '20-Day Policy Reviewer',
+            rejectedDate: `${nowStr} (Auto-Cancelled)`,
             lastUpdatedDate: nowStr,
             stageLogs: [
               ...(req.stageLogs || []),
@@ -123,10 +124,10 @@ export default function App() {
                 id: `log-autoreject-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
                 stageId: 'policy_team_review',
                 status: 'rejected',
-                reviewedBy: 'সিস্টেম অটো-পলিসি অডিট',
-                reviewerRoleBn: '২০-দিন পলিসি অডিট কমিটি',
+                reviewedBy: 'System Auto-Policy Audit',
+                reviewerRoleBn: '20-Day Policy Committee',
                 timestamp: nowStr,
-                notes: `২০ কার্যদিবসের রিভিউ সময়সীমা অতিক্রান্ত: যথাযথ কারণ ও শর্ত পূরণ না হওয়ায় আবেদনটি বাতিল ও রিফান্ড পলিসিটি বাদ ঘোষণা করা হয়েছে।`
+                notes: '20-business-day review threshold reached: application declined due to unmet policy qualification terms.'
               }
             ]
           };
@@ -174,12 +175,12 @@ export default function App() {
     setActiveRequestForTimeline(null);
   };
 
-  // Student Refund Submission (Saves to Firestore -> broadcast to all devices)
+  // Student Refund Submission
   const handleRefundSubmitSuccess = async (newReq: RefundRequest) => {
     setRequests((prev) => [newReq, ...prev]);
     setJustSubmittedRequest(newReq);
     setActiveRequestForTimeline(newReq);
-    setCurrentView('timeline'); // Directly show the refund tracker after submission
+    setCurrentView('timeline');
     setSuccessModalOpen(true);
 
     try {
@@ -189,7 +190,7 @@ export default function App() {
     }
   };
 
-  // Update Request (from admin or timeline, writes to Firestore)
+  // Update Request
   const handleUpdateRequest = async (updatedReq: RefundRequest) => {
     setRequests((prev) => prev.map((r) => (r.id === updatedReq.id ? updatedReq : r)));
     if (activeRequestForTimeline?.id === updatedReq.id) {
@@ -221,7 +222,7 @@ export default function App() {
     }
   };
 
-  // Update App Settings / Support Video in Firestore
+  // Update App Settings (Logo, Support Video, etc.) in Firestore
   const handleUpdateAppSettings = async (newSettings: AppSettings) => {
     setAppSettings(newSettings);
     try {
@@ -230,7 +231,6 @@ export default function App() {
       console.error('Error updating app settings in Firestore:', err);
     }
   };
-
 
   // Direct Tracking from Token ID Search
   const handleDirectTrack = (requestIdOrQuery: string): boolean => {
@@ -243,7 +243,7 @@ export default function App() {
       const cleanId = (r.id || '').toLowerCase().replace(/[^a-z0-9]/g, '');
       const cleanStudent = (r.studentId || '').toLowerCase().replace(/[^a-z0-9]/g, '');
       const cleanPhone = (r.whatsapp || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-      
+
       return (
         r.id.toLowerCase() === q ||
         cleanId === cleanQ ||
@@ -265,7 +265,7 @@ export default function App() {
 
   // Filter requests for current student
   const studentRequests = currentUser && currentUser.role === 'student'
-    ? requests.filter((r) => 
+    ? requests.filter((r) =>
         (r as any).userId === currentUser.id ||
         (currentUser.studentId && r.studentId.toLowerCase() === currentUser.studentId.toLowerCase()) ||
         (currentUser.whatsapp && r.whatsapp === currentUser.whatsapp) ||
@@ -274,12 +274,13 @@ export default function App() {
     : [];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-['Noto_Sans_Bengali','Hind_Siliguri','Plus_Jakarta_Sans',sans-serif]">
-      
-      {/* Sleek, responsive Header */}
+    <div className="min-h-screen bg-[#fafafa] text-zinc-900 flex flex-col font-['Plus_Jakarta_Sans','Noto_Sans_Bengali',sans-serif]">
+
+      {/* Header */}
       <Header
         currentUser={currentUser}
         currentView={currentView}
+        logoUrl={activeLogoUrl}
         telegramUrl={appSettings.telegramUrl}
         supportEmail={appSettings.supportEmail}
         onOpenChatBot={() => setChatBotOpen(true)}
@@ -295,11 +296,14 @@ export default function App() {
         onTrackRequest={handleDirectTrack}
       />
 
-      {/* Main Content Area based on View */}
+      {/* Main Content Area */}
       <main className="flex-1">
-        {/* Landing Page */}
+        {/* Landing Page with embedded YouTube video */}
         {currentView === 'landing' && (
           <LandingPage
+            logoUrl={activeLogoUrl}
+            supportVideoUrl={appSettings.supportVideoUrl}
+            supportVideoTitle={appSettings.supportVideoTitle}
             onOpenAuth={handleOpenAuth}
             onTrackRequest={handleDirectTrack}
             onOpenSupportVideo={() => setSupportVideoModalOpen(true)}
@@ -307,7 +311,7 @@ export default function App() {
           />
         )}
 
-        {/* Student Dashboard & Timeline View for Student */}
+        {/* Student Dashboard & Timeline View */}
         {currentView === 'dashboard' && currentUser && (
           currentUser.role === 'student' && studentRequests.length > 0 ? (
             <RefundTimeline
@@ -386,10 +390,11 @@ export default function App() {
         )}
       </main>
 
-      {/* Auth Modal (Login / Register / Admin) */}
+      {/* Auth Modal */}
       <AuthModal
         isOpen={authModalOpen}
         initialMode={authMode}
+        logoUrl={activeLogoUrl}
         onClose={() => setAuthModalOpen(false)}
         onLoginSuccess={handleLoginSuccess}
         onRegisterSuccess={handleRegisterSuccess}
@@ -413,7 +418,7 @@ export default function App() {
         onClose={() => setRejectionModalOpen(false)}
       />
 
-      {/* Support YouTube Video Guide Modal */}
+      {/* Support YouTube Video Modal */}
       <SupportVideoModal
         isOpen={supportVideoModalOpen}
         onClose={() => setSupportVideoModalOpen(false)}
@@ -429,23 +434,24 @@ export default function App() {
         telegramUrl={appSettings.telegramUrl}
       />
 
-      {/* Official Refund Policy Disclaimer Popup Modal (Displayed whenever link is accessed) */}
+      {/* Compact Bengali-Only Refund Policy Notice Popup */}
       <RefundPolicyNoticeModal
         isOpen={policyNoticeModalOpen}
         onClose={() => setPolicyNoticeModalOpen(false)}
         telegramUrl={appSettings.telegramUrl}
       />
 
-      {/* Floating Telegram Button */}
+      {/* Floating Telegram Support Link */}
       <a
-        href="https://t.me/unityearning12"
+        href={appSettings.telegramUrl || 'https://t.me/unityearning12'}
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 z-40 bg-[#0088cc] hover:bg-[#0077b3] text-white p-3 rounded-full shadow-lg transition-transform hover:scale-110 flex items-center justify-center"
-        aria-label="Telegram"
+        className="fixed bottom-5 right-5 z-40 w-11 h-11 bg-[#0088cc] hover:bg-[#0077b3] text-white rounded-full shadow-sm border border-white/20 transition-colors flex items-center justify-center"
+        aria-label="Telegram Support"
+        title="Telegram Support"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-8 h-8">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.5 1.15-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.09.08.13.19.14.33-.01.07.01.19-.01.32z"/>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.5 1.15-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.09.08.13.19.14.33-.01.07.01.19-.01.32z" />
         </svg>
       </a>
 

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useEffect } from 'react';
 
 export type Language = 'bn' | 'en';
 
@@ -10,41 +10,25 @@ interface LanguageContextType {
 }
 
 const LanguageContext = createContext<LanguageContextType>({
-  language: 'bn',
+  language: 'en',
   toggleLanguage: () => {},
   setLanguage: () => {},
-  isBn: true,
+  isBn: false,
 });
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [language, setLanguageState] = useState<Language>(() => {
-    const saved = localStorage.getItem('unity_app_lang');
-    if (saved === 'en' || saved === 'bn') {
-      return saved;
-    }
-    return 'bn'; // Default to Bengali as requested
-  });
-
   useEffect(() => {
-    localStorage.setItem('unity_app_lang', language);
-    document.documentElement.lang = language;
-  }, [language]);
-
-  const toggleLanguage = () => {
-    setLanguageState((prev) => (prev === 'bn' ? 'en' : 'bn'));
-  };
-
-  const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
-  };
+    localStorage.setItem('unity_app_lang', 'en');
+    document.documentElement.lang = 'en';
+  }, []);
 
   return (
     <LanguageContext.Provider
       value={{
-        language,
-        toggleLanguage,
-        setLanguage,
-        isBn: language === 'bn',
+        language: 'en',
+        toggleLanguage: () => {},
+        setLanguage: () => {},
+        isBn: false,
       }}
     >
       {children}

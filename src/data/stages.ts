@@ -4,10 +4,10 @@ export const REFUND_STAGES: StageDefinition[] = [
   {
     id: 'submitted',
     stepNumber: 1,
-    titleBn: '১. রিকোয়েস্ট জমা',
-    descriptionBn: 'শিক্ষার্থীর রিফান্ড আবেদন সিস্টেমে সফলভাবে জমা হয়েছে।',
-    estimatedTimeBn: 'তাৎক্ষণিক',
-    responsibleRoleBn: 'সিস্টেম',
+    titleBn: '1. Application Logged',
+    descriptionBn: 'Refund application successfully registered in the verification system.',
+    estimatedTimeBn: 'Instant',
+    responsibleRoleBn: 'System',
     titleEn: '1. Application Logged',
     descriptionEn: 'Refund application successfully registered in the verification system.',
     estimatedTimeEn: 'Instant',
@@ -16,10 +16,10 @@ export const REFUND_STAGES: StageDefinition[] = [
   {
     id: 'team_leader_review',
     stepNumber: 2,
-    titleBn: '২. টিম লিডার (TL) রিভিউ',
-    descriptionBn: 'টিম লিডার শিক্ষার্থীর ক্লাসের তথ্য ও উপস্থিতি রেকর্ড যাচাই করছেন।',
-    estimatedTimeBn: '২৪ ঘণ্টার মধ্যে (১ম দিন)',
-    responsibleRoleBn: 'টিম লিডার (TL)',
+    titleBn: '2. Team Leader (TL) Audit',
+    descriptionBn: 'Verification of course batch enrollment, attendance and initial logs.',
+    estimatedTimeBn: 'Within 24 Hours (Day 1)',
+    responsibleRoleBn: 'Team Leader (TL)',
     titleEn: '2. Team Leader (TL) Audit',
     descriptionEn: 'Verification of course batch enrollment, attendance and initial logs.',
     estimatedTimeEn: 'Within 24 Hours (Day 1)',
@@ -28,10 +28,10 @@ export const REFUND_STAGES: StageDefinition[] = [
   {
     id: 'stl_review',
     stepNumber: 3,
-    titleBn: '৩. সিনিয়র টিম লিডার (STL) রিভিউ',
-    descriptionBn: 'সিনিয়র টিম লিডার ট্রেইনার রিপোর্ট ও শিক্ষার্থীর পারফর্মেন্স মূল্যায়ন করছেন।',
-    estimatedTimeBn: '২ দিনের মধ্যে (২য় দিন)',
-    responsibleRoleBn: 'সিনিয়র টিম লিডার (STL)',
+    titleBn: '3. Senior TL (STL) Evaluation',
+    descriptionBn: 'Assessment of trainer remarks and student progress documentation.',
+    estimatedTimeBn: 'Day 2',
+    responsibleRoleBn: 'Senior Team Leader (STL)',
     titleEn: '3. Senior TL (STL) Evaluation',
     descriptionEn: 'Assessment of trainer remarks and student progress documentation.',
     estimatedTimeEn: 'Day 2',
@@ -40,9 +40,9 @@ export const REFUND_STAGES: StageDefinition[] = [
   {
     id: 'hsl_review',
     stepNumber: 4,
-    titleBn: '৪. হায়ার সিনিয়র লিডার (HSL) রিভিউ',
-    descriptionBn: 'হায়ার সিনিয়র লিডার টিম শিক্ষার্থীর কেস স্টাডি পর্যালোচনা করছেন।',
-    estimatedTimeBn: '৩ থেকে ৫ দিনের মধ্যে',
+    titleBn: '4. Higher Senior Leader (HSL) Review',
+    descriptionBn: 'Cross-verification of academic engagement and departmental metrics.',
+    estimatedTimeBn: 'Days 3 - 5',
     responsibleRoleBn: 'Higher Senior Leader (HSL)',
     titleEn: '4. Higher Senior Leader (HSL) Review',
     descriptionEn: 'Cross-verification of academic engagement and departmental metrics.',
@@ -52,9 +52,9 @@ export const REFUND_STAGES: StageDefinition[] = [
   {
     id: 'refund_manager_review',
     stepNumber: 5,
-    titleBn: '৫. রিফান্ড ম্যানেজার (RM) রিভিউ',
-    descriptionBn: 'রিফান্ড ম্যানেজার সার্বিক রিপোর্ট ও রিফান্ড পলিসি শর্তাবলী অনুমোদন করছেন।',
-    estimatedTimeBn: '৭ থেকে ১০ দিনের মধ্যে',
+    titleBn: '5. Refund Manager (RM) Assessment',
+    descriptionBn: 'Comprehensive policy validation and refund eligibility clearance.',
+    estimatedTimeBn: 'Days 7 - 10',
     responsibleRoleBn: 'Refund Manager (RM)',
     titleEn: '5. Refund Manager (RM) Assessment',
     descriptionEn: 'Comprehensive policy validation and refund eligibility clearance.',
@@ -64,10 +64,10 @@ export const REFUND_STAGES: StageDefinition[] = [
   {
     id: 'policy_team_review',
     stepNumber: 6,
-    titleBn: '৬. রিফান্ড পলিসি টিম রিভিউ',
-    descriptionBn: 'পলিসি কমিটি কর্তৃক চূড়ান্ত মূল্যায়ন ও শর্তাবলীর পুঙ্খানুপুঙ্খ অডিট।',
-    estimatedTimeBn: '১৪ থেকে ১৮ দিনের মধ্যে',
-    responsibleRoleBn: 'পলিসি কমিটি',
+    titleBn: '6. Compliance & Policy Clearance',
+    descriptionBn: 'Institutional policy review and authorization recommendation.',
+    estimatedTimeBn: 'Days 14 - 18',
+    responsibleRoleBn: 'Policy Committee',
     titleEn: '6. Compliance & Policy Clearance',
     descriptionEn: 'Institutional policy review and authorization recommendation.',
     estimatedTimeEn: 'Days 14 - 18',
@@ -76,10 +76,10 @@ export const REFUND_STAGES: StageDefinition[] = [
   {
     id: 'approved',
     stepNumber: 7,
-    titleBn: '৭. রিফান্ড অনুমোদিত',
-    descriptionBn: 'সকল অডিট সন্তোষজনক হলে রিফান্ড রিকোয়েস্ট অফিসিয়ালি অনুমোদিত হয়।',
-    estimatedTimeBn: '১৯ দিনের মধ্যে',
-    responsibleRoleBn: 'হেড অব একাউন্টস',
+    titleBn: '7. Refund Approved & Authorized',
+    descriptionBn: 'Official grant approval finalized by Accounts Administration.',
+    estimatedTimeBn: 'Day 19',
+    responsibleRoleBn: 'Head of Accounts',
     titleEn: '7. Refund Approved & Authorized',
     descriptionEn: 'Official grant approval finalized by Accounts Administration.',
     estimatedTimeEn: 'Day 19',
@@ -88,10 +88,10 @@ export const REFUND_STAGES: StageDefinition[] = [
   {
     id: 'issued',
     stepNumber: 8,
-    titleBn: '৮. অর্থ ইস্যু সম্পন্ন',
-    descriptionBn: 'অনুমোদিত হলে নির্ধারিত ওয়ালেট বা ব্যাংকে অর্থ প্রেরণের ছাড়পত্র ইস্যু করা হয়।',
-    estimatedTimeBn: '১৯-২০ দিনের মধ্যে',
-    responsibleRoleBn: 'ফিন্যান্স টিম',
+    titleBn: '8. Financial Clearance & Payout Queue',
+    descriptionBn: 'Disbursement queued for automated electronic fund transfer.',
+    estimatedTimeBn: 'Days 19 - 20',
+    responsibleRoleBn: 'Finance Department',
     titleEn: '8. Financial Clearance & Payout Queue',
     descriptionEn: 'Disbursement queued for automated electronic fund transfer.',
     estimatedTimeEn: 'Days 19 - 20',
@@ -100,13 +100,13 @@ export const REFUND_STAGES: StageDefinition[] = [
   {
     id: 'completed',
     stepNumber: 9,
-    titleBn: '৯. রিফান্ড সম্পন্ন',
-    descriptionBn: 'সম্পূর্ণ প্রক্রিয়া সমাপ্ত ও অর্থ প্রদান সফল।',
-    estimatedTimeBn: '২০ কার্যদিবসের মধ্যে',
-    responsibleRoleBn: 'অ্যাডমিন',
+    titleBn: '9. Disbursement Complete',
+    descriptionBn: 'Funds successfully credited to recipient account and case closed.',
+    estimatedTimeBn: 'Within 20 Business Days',
+    responsibleRoleBn: 'Disbursement System',
     titleEn: '9. Disbursement Complete',
     descriptionEn: 'Funds successfully credited to recipient account and case closed.',
-    estimatedTimeEn: 'Within 20 Days',
+    estimatedTimeEn: 'Within 20 Business Days',
     responsibleRoleEn: 'Disbursement System'
   }
 ];
@@ -155,7 +155,7 @@ export function calculateReviewTimeline(submissionDateStr?: string, maxDays = 20
     const isExpired = daysPassed >= maxDays;
     const percentElapsed = Math.min(100, Math.round((daysPassed / maxDays) * 100));
     return { daysPassed, daysRemaining, isExpired, percentElapsed };
-  } catch (e) {
+  } catch {
     return { daysPassed: 0, daysRemaining: maxDays, isExpired: false, percentElapsed: 0 };
   }
 }

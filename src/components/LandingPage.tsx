@@ -1,21 +1,26 @@
 import React, { useState } from 'react';
 import { RefundRequest } from '../types';
-import { 
-  UserPlus, 
-  LogIn, 
-  Search, 
-  ShieldCheck, 
-  ArrowRight, 
-  KeyRound, 
-  Info, 
+import {
+  UserPlus,
+  LogIn,
+  Search,
+  ShieldCheck,
+  ArrowRight,
+  KeyRound,
+  Info,
   AlertCircle,
   Youtube,
-  Play
+  ExternalLink,
+  Maximize2,
+  Play,
 } from 'lucide-react';
-import { motion } from 'motion/react';
-import { useLanguage } from '../context/LanguageContext';
+import { getYouTubeVideoId } from './SupportVideoModal';
+import { DEFAULT_LOGO_URL } from '../lib/firebase';
 
 interface LandingPageProps {
+  logoUrl?: string;
+  supportVideoUrl?: string;
+  supportVideoTitle?: string;
   onOpenAuth: (mode: 'login' | 'register' | 'admin') => void;
   onTrackRequest: (requestId: string) => void;
   onOpenSupportVideo?: () => void;
@@ -23,31 +28,32 @@ interface LandingPageProps {
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({
+  logoUrl = DEFAULT_LOGO_URL,
+  supportVideoUrl = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+  supportVideoTitle = 'Official Refund Application & Tracking Video Guide',
   onOpenAuth,
   onTrackRequest,
   onOpenSupportVideo,
   allRequests,
 }) => {
-  const { isBn } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchError, setSearchError] = useState('');
+
+  const videoId = getYouTubeVideoId(supportVideoUrl);
+  const embedUrl = videoId ? `https://www.youtube-nocookie.com/embed/${videoId}?rel=0` : null;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setSearchError('');
     const trimmed = searchQuery.trim();
     if (!trimmed) {
-      setSearchError(
-        isBn 
-          ? 'অনুগ্রহ করে আপনার রিফান্ড টোকেন আইডি (Token ID) অথবা হোয়াটসঅ্যাপ নম্বর লিখুন' 
-          : 'Please enter your refund Token ID or WhatsApp phone number'
-      );
+      setSearchError('Please enter your refund Token ID or WhatsApp phone number.');
       return;
     }
 
     const match = allRequests.find(
-      (r) => 
-        r.id.toLowerCase() === trimmed.toLowerCase() || 
+      (r) =>
+        r.id.toLowerCase() === trimmed.toLowerCase() ||
         r.whatsapp === trimmed ||
         r.studentId.toLowerCase() === trimmed.toLowerCase()
     );
@@ -56,190 +62,221 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       onTrackRequest(match.id);
     } else {
       setSearchError(
-        isBn
-          ? 'এই টোকেন আইডি বা নম্বরে কোনো রিফান্ড রিকোয়েস্ট পাওয়া যায়নি। সঠিক টোকেন আইডি প্রদান করুন অথবা অ্যাকাউন্টে লগইন করে আবেদন করুন।'
-          : 'No refund request found with this Token ID or number. Please verify your reference or sign in to submit an application.'
+        'No refund request found with this Token ID or phone number. Please verify your reference or sign in to submit an application.'
       );
     }
   };
 
   return (
     <div className="min-h-[calc(100vh-4rem)] flex flex-col justify-between text-left">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-6 pb-10 sm:pt-10 sm:pb-14 md:pt-14 md:pb-16 flex-1 flex flex-col justify-center">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-80 bg-gradient-to-b from-emerald-50/70 via-teal-50/20 to-transparent -z-10 blur-3xl pointer-events-none" />
+      {/* Main Content */}
+      <section className="py-8 sm:py-12 md:py-14 flex-1 flex flex-col justify-center">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* Left Column: Brand Header, Actions & Token Status Tracker */}
+            <div className="lg:col-span-6 space-y-6">
+              <div>
+                <div className="inline-flex items-center gap-2.5 mb-3">
+                  <img
+                    src={logoUrl || DEFAULT_LOGO_URL}
+                    alt="Unity Earning Emblem"
+                    className="w-8 h-8 rounded-full object-cover border border-zinc-200 bg-white shrink-0"
+                  />
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
+                    <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+                    <span>Unity Earning · Official Student Care Portal</span>
+                  </span>
+                </div>
 
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          
-          {/* Official Badge */}
-          <motion.div 
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/90 text-xs sm:text-[13px] font-bold mb-4 shadow-2xs"
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-            <span>
-              {isBn 
-                ? 'Unity Earning • অফিশিয়াল স্টুডেন্ট কেয়ার পোর্টাল' 
-                : 'Unity Earning • Official Student Care Portal'}
-            </span>
-          </motion.div>
+                <h1 className="text-[28px] sm:text-4xl font-bold text-zinc-950 tracking-tight text-balance mb-2.5">
+                  Refund &amp; Verification Portal
+                </h1>
 
-          {/* Main Title & Subtitle */}
-          <motion.h1 
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.06 }}
-            className="text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-black text-slate-900 tracking-tight leading-[1.3] mb-3"
-          >
-            {isBn ? 'রিফান্ড রিকোয়েস্ট পোর্টাল' : 'Refund Request Portal'}
-          </motion.h1>
-
-          <motion.p 
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.12 }}
-            className="text-xs sm:text-sm md:text-base text-slate-600 max-w-xl mx-auto mb-5 leading-relaxed"
-          >
-            {isBn 
-              ? 'রিফান্ডের জন্য আবেদন করতে প্রথমে আপনার অ্যাকাউন্টে রেজিস্ট্রেশন অথবা লগইন করুন।' 
-              : 'To apply for a refund, please first register or sign in to your student account.'}
-          </motion.p>
-
-          {/* Mandatory Info Banner */}
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.18 }}
-            className="max-w-lg mx-auto mb-6 p-3.5 sm:p-4 rounded-2xl bg-amber-50/90 border border-amber-200/90 text-amber-950 flex items-start gap-3 text-left shadow-2xs"
-          >
-            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-            <div className="text-xs sm:text-[13px] font-medium leading-relaxed">
-              <span className="font-bold text-amber-950 block mb-0.5">
-                {isBn ? 'জরুরি নির্দেশনা:' : 'Mandatory Guidelines:'}
-              </span>
-              {isBn 
-                ? 'রিফান্ড রিকোয়েস্ট পাঠানোর পূর্বে অবশ্যই আপনার অ্যাকাউন্টে রেজিস্ট্রেশন সম্পন্ন করতে হবে। আবেদন জমা দেওয়ার পর একটি ইউনিক টোকেন আইডি প্রদান করা হবে।'
-                : 'You must register your student account before submitting a refund request. A unique Token ID will be generated upon submission.'}
-            </div>
-          </motion.div>
-
-          {/* Primary Action Buttons: Registration & Login & Support Video */}
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.24 }}
-            className="flex flex-col gap-2.5 max-w-md mx-auto mb-6 w-full"
-          >
-            {/* Top Row: Registration & Login */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
-              <button
-                id="landing-register-btn"
-                onClick={() => onOpenAuth('register')}
-                className="w-full h-11 sm:h-12 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all active:scale-[0.98] cursor-pointer"
-              >
-                <UserPlus className="w-4 h-4" />
-                <span>{isBn ? 'রেজিস্ট্রেশন করুন' : 'Register Account'}</span>
-              </button>
-
-              <button
-                id="landing-login-btn"
-                onClick={() => onOpenAuth('login')}
-                className="w-full h-11 sm:h-12 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs sm:text-sm border border-slate-200/90 shadow-2xs transition-all active:scale-[0.98] cursor-pointer"
-              >
-                <LogIn className="w-4 h-4 text-emerald-600" />
-                <span>{isBn ? 'লগইন করুন' : 'Sign In'}</span>
-              </button>
-            </div>
-
-            {/* Below Row: Official Video Guide Button */}
-            {onOpenSupportVideo && (
-              <button
-                id="landing-support-video-btn"
-                onClick={onOpenSupportVideo}
-                className="w-full h-11 sm:h-12 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-rose-50 hover:bg-rose-100/80 text-rose-700 font-bold text-xs sm:text-sm border border-rose-200/80 shadow-2xs transition-all active:scale-[0.98] cursor-pointer"
-                title={isBn ? "ভিডিও গাইডলাইন দেখুন" : "Watch Video Guidelines"}
-              >
-                <Youtube className="w-4 h-4 text-rose-600" />
-                <span>{isBn ? 'ভিডিও গাইড' : 'Video Guide'}</span>
-              </button>
-            )}
-          </motion.div>
-
-          {/* Live Token ID Search Box */}
-          <motion.div 
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="max-w-lg mx-auto bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm text-left"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <KeyRound className="w-4 h-4 text-emerald-600" />
-                <h2 className="text-xs sm:text-sm font-bold text-slate-900">
-                  {isBn ? 'টোকেন আইডি দিয়ে রিফান্ড স্ট্যাটাস ট্র্যাক করুন' : 'Track Refund Status via Token ID'}
-                </h2>
+                <p className="text-sm sm:text-[15px] text-zinc-600 leading-relaxed max-w-xl">
+                  Register or sign in to your verified student account to submit a formal refund request, attach payment proof, and monitor real-time audit progress.
+                </p>
               </div>
-              <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/90">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                {isBn ? 'লাইভ ট্র্যাকার' : 'Live Tracker'}
-              </span>
-            </div>
 
-            <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-2 mt-2.5">
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400 pointer-events-none" />
-                <input
-                  id="landing-search-input"
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={isBn ? "যেমন: UE-REF-89241 অথবা 01712345678" : "e.g., UE-REF-89241 or 01712345678"}
-                  className="w-full h-11 pl-10 pr-3.5 text-xs sm:text-sm rounded-xl border border-slate-200/90 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 font-mono bg-slate-50/60 focus:bg-white transition-all"
-                />
+              {/* Mandatory Guidelines Note */}
+              <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-zinc-800 flex items-start gap-3">
+                <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                <div className="text-xs sm:text-[13px] leading-relaxed">
+                  <span className="font-semibold text-zinc-950 block mb-0.5">
+                    Mandatory Submission Guidelines
+                  </span>
+                  <span className="text-zinc-700">
+                    You must complete student registration before submitting a refund application. Upon submission, a unique Token ID will be issued for live tracking across any device.
+                  </span>
+                </div>
               </div>
-              <button
-                id="landing-search-submit-btn"
-                type="submit"
-                className="h-11 inline-flex items-center justify-center gap-1.5 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition-all shadow-xs active:scale-[0.98] cursor-pointer shrink-0"
-              >
-                <span>{isBn ? 'সার্চ করুন' : 'Track Status'}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </form>
 
-            {searchError && (
-              <p className="text-xs text-rose-600 font-medium mt-2.5 flex items-start gap-1.5 leading-relaxed bg-rose-50 p-2.5 rounded-xl border border-rose-200/90">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{searchError}</span>
-              </p>
-            )}
+              {/* Primary Actions */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  id="landing-register-btn"
+                  type="button"
+                  onClick={() => onOpenAuth('register')}
+                  className="w-full h-11 inline-flex items-center justify-center gap-2 px-4 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition-colors cursor-pointer"
+                >
+                  <UserPlus className="w-4 h-4" />
+                  <span>Register Account</span>
+                </button>
 
-            <div className="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 flex items-center gap-1.5 leading-tight">
-              <Info className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <span>
-                {isBn 
-                  ? 'যেকোনো ডিভাইস থেকে টোকেন আইডি দিয়ে সার্চ করে সরাসরি রিফান্ডের লাইভ অগ্রগতি দেখতে পারবেন।'
-                  : 'Enter your Token ID from any device to instantly inspect the live audit and clearance progress.'}
-              </span>
+                <button
+                  id="landing-login-btn"
+                  type="button"
+                  onClick={() => onOpenAuth('login')}
+                  className="w-full h-11 inline-flex items-center justify-center gap-2 px-4 rounded-lg bg-white hover:bg-zinc-50 text-zinc-900 font-semibold text-sm border border-zinc-300 transition-colors cursor-pointer"
+                >
+                  <LogIn className="w-4 h-4 text-zinc-600" />
+                  <span>Sign In</span>
+                </button>
+              </div>
+
+              {/* Token ID Search / Status Tracker */}
+              <div className="bg-white rounded-xl p-5 border border-zinc-200">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-2">
+                    <KeyRound className="w-4 h-4 text-emerald-700 shrink-0" />
+                    <h2 className="text-sm font-bold text-zinc-950">
+                      Track Refund Status via Token ID
+                    </h2>
+                  </div>
+                  <span className="text-[11px] font-medium text-zinc-500">
+                    Live Tracker
+                  </span>
+                </div>
+
+                <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-2">
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-zinc-400 pointer-events-none" />
+                    <input
+                      id="landing-search-input"
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="e.g., UE-REF-89241 or 01712345678"
+                      className="w-full h-11 pl-10 pr-3.5 text-sm rounded-lg border border-zinc-300 focus:border-zinc-900 font-mono tabular-nums bg-white text-zinc-900 placeholder:text-zinc-400"
+                    />
+                  </div>
+                  <button
+                    id="landing-search-submit-btn"
+                    type="submit"
+                    className="h-11 inline-flex items-center justify-center gap-1.5 px-5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-sm transition-colors cursor-pointer shrink-0"
+                  >
+                    <span>Track Status</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </form>
+
+                {searchError && (
+                  <p className="text-xs text-rose-700 font-medium mt-3 flex items-start gap-2 leading-relaxed bg-rose-50/80 p-3 rounded-lg border border-rose-200">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
+                    <span>{searchError}</span>
+                  </p>
+                )}
+
+                <div className="mt-3.5 pt-3 border-t border-zinc-100 text-xs text-zinc-500 flex items-center gap-2 leading-relaxed">
+                  <Info className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                  <span>
+                    Enter your Token ID from any device to inspect current audit stage and status updates.
+                  </span>
+                </div>
+              </div>
             </div>
-          </motion.div>
 
+            {/* Right Column: Directly Embedded YouTube Support Video */}
+            <div className="lg:col-span-6">
+              <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
+                <div className="px-4 sm:px-5 py-3.5 border-b border-zinc-200 flex items-center justify-between gap-3 bg-zinc-50/70">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-7 h-7 rounded-md bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-center shrink-0">
+                      <Youtube className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="text-xs sm:text-sm font-bold text-zinc-950 truncate">
+                        {supportVideoTitle || 'Official Refund Application & Tracking Video Guide'}
+                      </h2>
+                      <span className="text-[11px] text-zinc-500 block">
+                        Official Video Tutorial · Watch Directly Here
+                      </span>
+                    </div>
+                  </div>
+
+                  {onOpenSupportVideo && (
+                    <button
+                      id="landing-support-video-btn"
+                      type="button"
+                      onClick={onOpenSupportVideo}
+                      className="h-8 px-2.5 rounded-lg bg-white hover:bg-zinc-100 text-zinc-700 border border-zinc-200 text-xs font-medium inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                      title="Expand Video Player"
+                    >
+                      <Maximize2 className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Expand</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="aspect-video w-full bg-zinc-950 relative flex items-center justify-center">
+                  {embedUrl ? (
+                    <iframe
+                      id="landing-embedded-youtube-iframe"
+                      src={embedUrl}
+                      title={supportVideoTitle || 'Official Support Video'}
+                      className="w-full h-full border-0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                    />
+                  ) : (
+                    <div className="p-8 text-center text-white space-y-3">
+                      <div className="w-12 h-12 rounded-full bg-rose-700/20 text-rose-400 flex items-center justify-center mx-auto">
+                        <Play className="w-6 h-6 fill-current ml-0.5" />
+                      </div>
+                      <p className="text-xs text-zinc-300 max-w-sm mx-auto">
+                        Click below to watch the official step-by-step refund guide on YouTube.
+                      </p>
+                      <a
+                        href={supportVideoUrl || 'https://www.youtube.com'}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="h-9 inline-flex items-center gap-2 px-4 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold transition-colors"
+                      >
+                        <Youtube className="w-4 h-4" />
+                        <span>Watch on YouTube</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  )}
+                </div>
+
+                <div className="px-4 sm:px-5 py-3 bg-white border-t border-zinc-200 flex items-center justify-between gap-2 text-xs text-zinc-600">
+                  <span>
+                    Watch this walkthrough before submitting your refund request.
+                  </span>
+                  <a
+                    href={supportVideoUrl || 'https://www.youtube.com'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-zinc-900 hover:text-emerald-700 shrink-0"
+                  >
+                    <span>Open on YouTube</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-white border-t border-slate-200/80 py-5 text-center text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto px-4">
-          <p className="font-semibold text-slate-800 mb-0.5">
-            {isBn 
-              ? '© 2026 Unity Earning E-learning Platform. সর্বস্বত্ব সংরক্ষিত।' 
-              : '© 2026 Unity Earning E-learning Platform. All rights reserved.'}
+      {/* Quiet Formal Footer */}
+      <footer className="bg-white border-t border-zinc-200 py-5 text-center text-xs text-zinc-500">
+        <div className="max-w-6xl mx-auto px-4">
+          <p className="font-semibold text-zinc-800 mb-0.5">
+            © 2026 Unity Earning E-learning Platform. All rights reserved.
           </p>
-          <p className="text-slate-400 text-[11px]">
-            {isBn 
-              ? 'অফিশিয়াল হেল্পডেস্ক ও স্টুডেন্ট কেয়ার পোর্টাল | ঢাকা, বাংলাদেশ' 
-              : 'Official Helpdesk & Student Care Portal | Dhaka, Bangladesh'}
+          <p className="text-zinc-500 text-[11px]">
+            Official Helpdesk &amp; Student Care Portal · Dhaka, Bangladesh
           </p>
         </div>
       </footer>

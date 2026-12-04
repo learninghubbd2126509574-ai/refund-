@@ -144,10 +144,11 @@ export interface RefundRequest {
   amount: number;
   paymentMethod?: RefundMethod;
   paymentAccount?: string;
-  paymentTransactionId?: string; // ভর্তি বা পেমেন্টের TrxID
-  paymentProofUrl?: string; // পেমেন্ট স্ক্রিনশটের ইমেজ
+  paymentTransactionId?: string; // Admission payment TrxID
+  paymentProofUrl?: string; // Payment proof screenshot data URL
   payoutMethod: RefundMethod;
   payoutAccount: string;
+  payoutAccountType?: string;
   transactionId?: string; // initial payment or payout txn
   bankDetails?: BankDetails;
   
@@ -158,6 +159,7 @@ export interface RefundRequest {
   reasonDetail?: string; // The 5 typed reasons
   attachmentUrls?: string[];
   handwrittenApplicationUrl?: string; // New field for handwritten application
+  handwrittenApplicationNote?: string;
   
   // Current Workflow State
   status: RequestStatus;
@@ -177,6 +179,7 @@ export interface RefundRequest {
 
 export interface AppSettings {
   id?: string;
+  logoUrl?: string;
   supportVideoUrl: string;
   supportVideoTitle?: string;
   telegramUrl?: string;

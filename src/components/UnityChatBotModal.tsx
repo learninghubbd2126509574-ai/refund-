@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { X, Send, Bot, Sparkles, Mail, MessageSquare, RefreshCw, ChevronRight } from 'lucide-react';
+import { X, Send, Bot, Mail, MessageSquare, RefreshCw, ChevronRight } from 'lucide-react';
 
 interface UnityChatBotModalProps {
   isOpen: boolean;
@@ -14,7 +13,6 @@ interface ChatMessage {
   sender: 'bot' | 'user';
   text: string;
   time: string;
-  quickActions?: { label: string; action: () => void }[];
 }
 
 export const UnityChatBotModal: React.FC<UnityChatBotModalProps> = ({
@@ -27,8 +25,8 @@ export const UnityChatBotModal: React.FC<UnityChatBotModalProps> = ({
     {
       id: 'welcome-1',
       sender: 'bot',
-      text: 'আসসালামু আলাইকুম! আমি Unity Chat — Unity Earning E-learning Platform এর ভার্চুয়াল অ্যাসিস্ট্যান্ট। রিফান্ড সংক্রান্ত কোনো প্রশ্ন থাকলে আমাকে জানাতে পারেন।',
-      time: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }),
+      text: 'Hello! Welcome to Unity Chat — the Unity Earning Student Help Center. Ask me anything about refund eligibility, required documents, or tracking.',
+      time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
   const [inputVal, setInputVal] = useState('');
@@ -42,33 +40,32 @@ export const UnityChatBotModal: React.FC<UnityChatBotModalProps> = ({
   }, [messages, isOpen, isTyping]);
 
   const quickQuestions = [
-    'রিফান্ড পাওয়ার নিয়ম কি?',
-    'টাকা কবে ফেরত পাব?',
-    'আমার রিফান্ড কি নিশ্চিত পাব?',
-    'জরুরি প্রয়োজনে কোথায় যোগাযোগ করব?',
+    'How do I apply for a refund?',
+    'How long does verification take?',
+    'Will my refund be approved?',
+    'How can I contact support?',
   ];
 
   const generateBotReply = (userQuery: string): string => {
     const q = userQuery.toLowerCase();
 
-    if (q.includes('নিয়ম') || q.includes('কিভাবে') || q.includes('আবেদন') || q.includes('process')) {
-      return 'Unity Earning প্ল্যাটফর্মে রিফান্ড আবেদনের নিয়মাবলী:\n১. প্রথমে হোমপেজ থেকে রেজিস্ট্রেশন বা লগইন করুন।\n২. সঠিক তথ্য ও পেমেন্ট ট্রানজেকশন আইডি দিয়ে আবেদন সাবমিট করুন।\n৩. সাবমিটের পর একটি সিক্রেট টোকেন আইডি পাবেন যা দিয়ে লাইভ স্ট্যাটাস দেখতে পারবেন।';
+    if (q.includes('apply') || q.includes('rule') || q.includes('process') || q.includes('how')) {
+      return 'How to submit a refund request on Unity Earning:\n1. Register or sign in from the home page.\n2. Fill out the application form with accurate student details, payment TrxID, screenshot, and handwritten letter.\n3. After submitting, save your Token ID to track real-time verification status.';
     }
 
-    if (q.includes('টাকা') || q.includes('কবে') || q.includes('সময়') || q.includes('কতদিন') || q.includes('days')) {
-      return 'সাধারণত সর্বোচ্চ ২৪ কার্যদিবসের মধ্যে রিফান্ড আবেদন যাচাই-বাছাই করা হয়। কর্তৃপক্ষ আবেদন পর্যালোচনা করে সিদ্ধান্ত অনুমোদন করলে নির্ধারিত মোবাইল ব্যাংকিং একাউন্টে টাকা পাঠিয়ে দেওয়া হবে।';
+    if (q.includes('long') || q.includes('time') || q.includes('day') || q.includes('when')) {
+      return 'Standard audit review takes up to 20–24 business days across our multi-stage verification committee. Once approved, payouts are disbursed directly to your designated wallet or bank account.';
     }
 
-    if (q.includes('পাব') || q.includes('নিশ্চিত') || q.includes('অনুমোদন') || q.includes('বিবেচনা') || q.includes('হবে কি')) {
-      return 'আপনি যদি সঠিক তথ্য দিয়ে রিফান্ড রিকোয়েস্ট পাঠান, তাহলে Unity Earning প্ল্যাটফর্ম কর্তৃপক্ষ আপনার আবেদনটি আন্তরিকতার সাথে বিবেচনা করবে। সকল শর্ত ও তথ্যাদি যাচাই করে সন্তোষজনক মনে হলে কর্তৃপক্ষ আপনার সম্পূর্ণ রিফান্ড টাকা পরিশোধ করে দিবে।';
+    if (q.includes('approve') || q.includes('guarantee') || q.includes('eligible')) {
+      return 'If you submit verifiable supporting documents, valid reasons, and accurate admission payment proof, the review committee carefully evaluates your case under institutional guidelines.';
     }
 
-    if (q.includes('ইমেইল') || q.includes('টেলিগ্রাম') || q.includes('যোগাযোগ') || q.includes('সমস্যা') || q.includes('হেল্প')) {
-      return `যেকোনো সমস্যা বা প্রশ্নের জন্য সরাসরি আমাদের অফিশিয়াল ইমেইলে যোগাযোগ করতে পারেন:\n📧 ইমেইল: ${supportEmail}\n💬 টেলিগ্রাম: ${telegramUrl}\nআমাদের টিম দ্রুত আপনার সমস্যার সমাধান করতে সচেষ্ট থাকবে।`;
+    if (q.includes('email') || q.includes('telegram') || q.includes('contact') || q.includes('support') || q.includes('help')) {
+      return `For urgent assistance, contact our official helpdesk:\nEmail: ${supportEmail}\nTelegram: ${telegramUrl}`;
     }
 
-    // Default polite comprehensive response matching user prompt requirements
-    return `আপনার প্রশ্নের জন্য ধন্যবাদ! আপনি যদি সঠিকভাবে রিফান্ড রিকোয়েস্ট পাঠান, তবে Unity Earning প্ল্যাটফর্ম কর্তৃপক্ষ আপনার সার্বিক বিষয়টি যত্নসহকারে বিবেচনা করবে। সবকিছু পর্যালোচনা করে উপযুক্ত মনে হলে কর্তৃপক্ষ আপনার রিফান্ড পরিশোধ করে দিবে।\n\nযেকোনো বিশেষ সমস্যা বা জরুরি প্রয়োজনে সরাসরি আমাদের ইমেইল (${supportEmail}) বা টেলিগ্রামে যোগাযোগ করার অনুরোধ রইল।`;
+    return `Thank you for your question. Please ensure all submitted student details, transaction ID, payment proof screenshot, and handwritten application letter are complete so our verification team can review your file promptly.\n\nFor direct assistance, reach us at ${supportEmail} or via Telegram.`;
   };
 
   const handleSendMessage = (textToSend?: string) => {
@@ -79,7 +76,7 @@ export const UnityChatBotModal: React.FC<UnityChatBotModalProps> = ({
       id: Date.now().toString(),
       sender: 'user',
       text: query,
-      time: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }),
+      time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
     };
 
     setMessages((prev) => [...prev, userMsg]);
@@ -92,11 +89,11 @@ export const UnityChatBotModal: React.FC<UnityChatBotModalProps> = ({
         id: (Date.now() + 1).toString(),
         sender: 'bot',
         text: replyText,
-        time: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }),
+        time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
       };
       setMessages((prev) => [...prev, botMsg]);
       setIsTyping(false);
-    }, 600);
+    }, 450);
   };
 
   const handleResetChat = () => {
@@ -104,164 +101,149 @@ export const UnityChatBotModal: React.FC<UnityChatBotModalProps> = ({
       {
         id: 'welcome-reset',
         sender: 'bot',
-        text: 'চ্যাট হিস্ট্রি রিসেট করা হয়েছে। আপনার কি কোনো নতুন তথ্য জানার আছে?',
-        time: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }),
+        text: 'Conversation reset. How can I assist you with your refund application today?',
+        time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
       },
     ]);
   };
 
+  if (!isOpen) return null;
+
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 15 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 15 }}
-            transition={{ duration: 0.2 }}
-            className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col h-[560px] max-h-[90vh]"
-          >
-            {/* Chatbot Header */}
-            <div className="bg-gradient-to-r from-emerald-800 via-teal-800 to-slate-900 text-white p-4 flex items-center justify-between shadow-xs shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shadow-inner shrink-0">
-                  <Bot className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="font-extrabold text-sm sm:text-base leading-tight">Unity Chat</h3>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                      অটোমেটেড হেল্প
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-300 leading-tight mt-0.5">
-                    Unity Earning E-learning Platform
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={handleResetChat}
-                  title="রিসেট করুন"
-                  className="p-1.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={onClose}
-                  className="p-1.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-zinc-950/50 backdrop-blur-[2px]">
+      <div className="bg-white w-full max-w-lg rounded-2xl shadow-lg border border-zinc-200 overflow-hidden flex flex-col h-[560px] max-h-[90vh] text-left">
+        {/* Header */}
+        <div className="bg-zinc-950 text-white px-5 py-4 flex items-center justify-between shrink-0 border-b border-zinc-800">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center text-emerald-400 shrink-0">
+              <Bot className="w-5 h-5" />
             </div>
-
-            {/* Chat Messages Body */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/70">
-              {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
-                >
-                  <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm shadow-2xs leading-relaxed whitespace-pre-line ${
-                      msg.sender === 'user'
-                        ? 'bg-emerald-600 text-white rounded-br-xs font-medium'
-                        : 'bg-white text-slate-800 border border-slate-200 rounded-bl-xs'
-                    }`}
-                  >
-                    {msg.sender === 'bot' && (
-                      <div className="flex items-center gap-1.5 text-[10px] font-bold text-emerald-700 mb-1">
-                        <Sparkles className="w-3 h-3 text-emerald-600" />
-                        <span>Unity Bot</span>
-                      </div>
-                    )}
-                    <div>{msg.text}</div>
-                    <div
-                      className={`text-[9px] mt-1.5 text-right font-mono ${
-                        msg.sender === 'user' ? 'text-emerald-100' : 'text-slate-400'
-                      }`}
-                    >
-                      {msg.time}
-                    </div>
-                  </div>
-                </div>
-              ))}
-
-              {isTyping && (
-                <div className="flex justify-start">
-                  <div className="bg-white border border-slate-200 rounded-2xl rounded-bl-xs px-4 py-2.5 shadow-2xs flex items-center gap-1.5">
-                    <span className="w-2 h-2 bg-emerald-500 rounded-full animate-bounce"></span>
-                    <span className="w-2 h-2 bg-teal-500 rounded-full animate-bounce [animation-delay:0.2s]"></span>
-                    <span className="w-2 h-2 bg-emerald-500 rounded-full animate-bounce [animation-delay:0.4s]"></span>
-                  </div>
-                </div>
-              )}
-              <div ref={chatBottomRef} />
+            <div>
+              <h3 className="font-bold text-sm sm:text-base leading-tight text-white">Unity Chat</h3>
+              <p className="text-[11px] text-zinc-400 leading-tight mt-0.5">
+                Automated Support · Unity Earning
+              </p>
             </div>
+          </div>
 
-            {/* Quick Prompt Chips */}
-            <div className="px-3 pt-2 pb-1 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-              <span className="text-[10px] font-bold text-slate-400 shrink-0 flex items-center gap-0.5">
-                <MessageSquare className="w-3 h-3 text-slate-400" />
-                সাজেস্ট:
-              </span>
-              {quickQuestions.map((q, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => handleSendMessage(q)}
-                  className="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-[11px] font-medium transition-colors border border-slate-200 shrink-0 cursor-pointer"
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-
-            {/* Input Form */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleSendMessage();
-              }}
-              className="p-3 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0"
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={handleResetChat}
+              title="Reset Conversation"
+              className="w-8 h-8 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Reset chat"
             >
-              <input
-                type="text"
-                value={inputVal}
-                onChange={(e) => setInputVal(e.target.value)}
-                placeholder="রিফান্ড সম্পর্কে যেকোনো প্রশ্ন লিখুন..."
-                className="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-slate-50 focus:bg-white transition-all"
-              />
-              <button
-                type="submit"
-                disabled={!inputVal.trim() || isTyping}
-                className="w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white flex items-center justify-center shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
-              >
-                <Send className="w-4 h-4 ml-0.5" />
-              </button>
-            </form>
-
-            {/* Footer Support Info */}
-            <div className="bg-slate-50 px-4 py-2 border-t border-slate-200 text-[11px] text-slate-600 flex items-center justify-between shrink-0">
-              <span className="flex items-center gap-1 text-slate-500">
-                <Mail className="w-3.5 h-3.5 text-amber-600" />
-                <span>{supportEmail}</span>
-              </span>
-              <a
-                href={telegramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sky-600 font-bold hover:underline flex items-center gap-0.5"
-              >
-                <span>টেলিগ্রাম সাপোর্ট</span>
-                <ChevronRight className="w-3 h-3" />
-              </a>
-            </div>
-          </motion.div>
+              <RefreshCw className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-8 h-8 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Close chat"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
-      )}
-    </AnimatePresence>
+
+        {/* Messages */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#fafafa]">
+          {messages.map((msg) => (
+            <div
+              key={msg.id}
+              className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+            >
+              <div
+                className={`max-w-[85%] rounded-xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
+                  msg.sender === 'user'
+                    ? 'bg-zinc-900 text-white font-medium'
+                    : 'bg-white text-zinc-800 border border-zinc-200'
+                }`}
+              >
+                {msg.sender === 'bot' && (
+                  <div className="text-[11px] font-semibold text-emerald-700 mb-1">
+                    Unity Support
+                  </div>
+                )}
+                <div>{msg.text}</div>
+                <div className="text-[10px] mt-1.5 text-right font-mono tabular-nums text-zinc-400">
+                  {msg.time}
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {isTyping && (
+            <div className="flex justify-start">
+              <div className="bg-white border border-zinc-200 rounded-xl px-3.5 py-2 text-xs text-zinc-500">
+                Preparing response...
+              </div>
+            </div>
+          )}
+          <div ref={chatBottomRef} />
+        </div>
+
+        {/* Quick Questions */}
+        <div className="px-3.5 py-2 bg-white border-t border-zinc-200 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+          <span className="text-[11px] font-medium text-zinc-400 shrink-0 flex items-center gap-1 pr-1">
+            <MessageSquare className="w-3 h-3 text-zinc-400" />
+            FAQ:
+          </span>
+          {quickQuestions.map((q, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => handleSendMessage(q)}
+              className="px-2.5 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-[11px] font-medium transition-colors border border-zinc-200 shrink-0 cursor-pointer"
+            >
+              {q}
+            </button>
+          ))}
+        </div>
+
+        {/* Input Form */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSendMessage();
+          }}
+          className="p-3 bg-white border-t border-zinc-200 flex items-center gap-2 shrink-0"
+        >
+          <input
+            type="text"
+            value={inputVal}
+            onChange={(e) => setInputVal(e.target.value)}
+            placeholder="Ask any question regarding your refund..."
+            className="flex-1 h-10 px-3.5 rounded-lg border border-zinc-300 focus:border-zinc-900 text-xs sm:text-sm bg-white text-zinc-900"
+          />
+          <button
+            type="submit"
+            disabled={!inputVal.trim() || isTyping}
+            className="w-10 h-10 rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            aria-label="Send message"
+          >
+            <Send className="w-4 h-4" />
+          </button>
+        </form>
+
+        {/* Footer Support Info */}
+        <div className="bg-zinc-50 px-4 py-2 border-t border-zinc-200 text-[11px] text-zinc-600 flex items-center justify-between shrink-0">
+          <span className="flex items-center gap-1.5 text-zinc-600">
+            <Mail className="w-3.5 h-3.5 text-zinc-500" />
+            <span>{supportEmail}</span>
+          </span>
+          <a
+            href={telegramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-zinc-800 font-semibold hover:underline flex items-center gap-0.5"
+          >
+            <span>Telegram Support</span>
+            <ChevronRight className="w-3 h-3" />
+          </a>
+        </div>
+      </div>
+    </div>
   );
 };

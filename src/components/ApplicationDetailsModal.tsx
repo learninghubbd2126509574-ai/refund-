@@ -1,26 +1,19 @@
 import React, { useState } from 'react';
 import { RefundRequest } from '../types';
 import { getStageDetails, calculateReviewTimeline } from '../data/stages';
-import { 
-  X, 
-  FileText, 
-  User, 
-  Calendar, 
-  Phone, 
-  Mail, 
-  CreditCard, 
-  Building2, 
-  Clock, 
-  CheckCircle2, 
-  AlertTriangle, 
-  XCircle,
+import {
+  X,
+  FileText,
+  User,
+  Phone,
+  Mail,
+  CreditCard,
+  Clock,
   ExternalLink,
   MessageCircle,
   Maximize2,
-  Download,
   Receipt
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
 
 interface ApplicationDetailsModalProps {
   isOpen: boolean;
@@ -48,469 +41,471 @@ export const ApplicationDetailsModal: React.FC<ApplicationDetailsModalProps> = (
   const { daysPassed, daysRemaining, isExpired } = calculateReviewTimeline(request.submissionDate, 20);
 
   const methodLabels: Record<string, string> = {
-    bkash: 'বিকাশ (bKash)',
-    nagad: 'নগদ (Nagad)',
-    rocket: 'রকেট (Rocket)',
-    upay: 'উপায় (Upay)',
-    mcash: 'এমক্যাশ (mCash)',
+    bkash: 'bKash',
+    nagad: 'Nagad',
+    rocket: 'Rocket',
+    upay: 'Upay',
+    mcash: 'mCash',
     binance: 'Binance (USDT)',
-    bank: 'ব্যাংক ট্রান্সফার'
+    bank: 'Bank Transfer'
   };
 
-  const payoutMethodName = methodLabels[request.payoutMethod || request.paymentMethod || 'bkash'] || request.payoutMethod || 'বিকাশ';
+  const payoutMethodName = methodLabels[request.payoutMethod || request.paymentMethod || 'bkash'] || request.payoutMethod || 'bKash';
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 text-left">
-      <motion.div 
-        initial={{ opacity: 0, scale: 0.95, y: 15 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="relative w-full max-w-3xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]"
-      >
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-zinc-950/50 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-6 text-left">
+      <div className="relative w-full max-w-3xl bg-white rounded-2xl shadow-lg border border-zinc-200 overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-slate-900 text-white flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
-              <FileText className="w-5 h-5" />
+        <div className="px-5 py-4 bg-zinc-950 text-white flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-lg bg-zinc-800 text-emerald-400 border border-zinc-700 flex items-center justify-center shrink-0">
+              <FileText className="w-4 h-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-bold text-emerald-400">#{request.id}</span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-xs">
+                <span className="font-mono tabular-nums font-bold text-emerald-400">#{request.id}</span>
+                <span className="text-zinc-500">·</span>
+                <span className={`font-semibold ${
                   isRejected
-                    ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                    ? 'text-rose-300'
                     : isCompleted
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                    : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                    ? 'text-emerald-300'
+                    : 'text-amber-300'
                 }`}>
-                  {isRejected ? 'বাতিল' : isCompleted ? 'সম্পন্ন' : 'পর্যালোচনাধীন'}
+                  {isRejected ? 'Declined' : isCompleted ? 'Completed' : 'In Review'}
                 </span>
               </div>
-              <h2 className="text-base sm:text-lg font-bold text-white mt-0.5">
-                রিফান্ড আবেদনের পূর্ণাঙ্গ বিবরণ ও সাবমিটকৃত তথ্য
+              <h2 className="text-sm sm:text-base font-bold text-white mt-0.5 truncate">
+                Full Refund Application Details & Submitted Records
               </h2>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
             aria-label="Close modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Scrollable Body */}
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-5 text-xs sm:text-sm">
-
-          {/* Official 20-Working-Day Policy Notice Banner */}
-          <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-amber-950 space-y-2">
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-6 text-xs sm:text-sm">
+          {/* 20-Day Notice */}
+          <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-zinc-900 space-y-2.5">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-2 font-bold text-xs sm:text-sm text-amber-900">
-                <Clock className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>২০ কার্যদিবসের মধ্যে যাচাই-বাছাই ও নোটিশ:</span>
+              <div className="flex items-center gap-2 font-semibold text-xs sm:text-sm text-zinc-950">
+                <Clock className="w-4 h-4 text-amber-700 shrink-0" />
+                <span>20-Business-Day Review Window Notice</span>
               </div>
-              <span className={`font-mono font-bold text-xs px-2.5 py-0.5 rounded-md ${
-                isExpired 
-                  ? 'bg-rose-100 text-rose-800 border border-rose-300' 
-                  : 'bg-white text-slate-800 border border-slate-200'
+              <span className={`font-mono tabular-nums font-semibold text-xs px-2.5 py-0.5 rounded-md border ${
+                isExpired
+                  ? 'bg-rose-50 text-rose-800 border-rose-200'
+                  : 'bg-white text-zinc-800 border-zinc-200'
               }`}>
-                {isExpired ? '২০ দিন সমাপ্ত' : `${daysPassed} দিন অতিক্রান্ত • বাকি ${daysRemaining} দিন`}
+                {isExpired ? '20 Days Elapsed' : `${daysPassed} Days Elapsed · ${daysRemaining} Days Left`}
               </span>
             </div>
 
-            <p className="text-xs text-slate-700 leading-relaxed">
-              আপনার রিফান্ড আবেদনটি সর্বোচ্চ <strong>২০ কার্যদিবসের</strong> মধ্যে বিভিন্ন স্তরে সতর্কতার সাথে যাচাই-বাছাই করা হবে। সকল শর্তাবলী ও প্রমাণপত্র সন্তোষজনক হলে রিফান্ড অনুমোদন ও অর্থ প্রদান করা হবে।
+            <p className="text-xs text-zinc-700 leading-relaxed">
+              Your refund application is audited across multiple verification levels within a maximum of <strong>20 business days</strong>. Once all policy conditions and supporting proofs are verified, refund approval and disbursement will be processed.
             </p>
 
             <div className="pt-2 border-t border-amber-200/70 flex items-center justify-between gap-2 flex-wrap text-xs">
-              <span className="text-slate-600 font-medium">কোনো সমস্যা বা তথ্যের জন্য যোগাযোগ:</span>
+              <span className="text-zinc-600 font-medium">Contact Support for Urgent Queries</span>
               <div className="flex items-center gap-2">
                 <a
                   href={`mailto:${supportEmail}`}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-800 font-semibold hover:bg-slate-50 transition-colors"
+                  className="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-white border border-zinc-200 text-zinc-800 font-semibold hover:bg-zinc-50 transition-colors"
                 >
-                  <Mail className="w-3.5 h-3.5 text-red-500" />
-                  <span>ইমেইল</span>
+                  <Mail className="w-3.5 h-3.5 text-zinc-500" />
+                  <span>Email</span>
                 </a>
                 <a
                   href={telegramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0088cc] text-white font-semibold hover:bg-[#0077b3] transition-colors"
+                  className="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-[#0088cc] hover:bg-[#0077b3] text-white font-semibold transition-colors"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
-                  <span>টেলিগ্রাম</span>
+                  <span>Telegram</span>
                 </a>
               </div>
             </div>
           </div>
 
-          {/* Section 1: Why Refund Was Requested (কারণ ও বিস্তারিত পরিস্থিতি) */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-2">
-                <FileText className="w-4 h-4 text-emerald-600" />
-                <span>রিফান্ড চাওয়ার কারণ ও বিস্তারিত বিবরণ:</span>
+          {/* Section 1: Reason */}
+          <section className="space-y-2.5">
+            <div className="flex items-center justify-between pb-2 border-b border-zinc-200">
+              <span className="font-bold text-zinc-950 text-xs sm:text-sm flex items-center gap-2">
+                <FileText className="w-4 h-4 text-emerald-700" />
+                <span>Refund Grounds & Detailed Explanation</span>
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs">
-                {request.reasonCategory || 'সাধারণ রিফান্ড'}
-              </span>
-            </div>
-
-            <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-slate-800 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap font-medium">
-              {request.reasonDetail || 'কোনো কারণ উল্লেখ করা হয়নি।'}
-            </div>
-          </div>
-
-          {/* Section 2: Student Profile & Course Data */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
-            <span className="font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-2">
-              <User className="w-4 h-4 text-emerald-600" />
-              <span>শিক্ষার্থী পরিচিতি ও কাজের বিবরণ:</span>
-            </span>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-400 block text-[10px]">শিক্ষার্থীর নাম</span>
-                <strong className="text-slate-900 font-semibold block truncate">{request.fullName || request.studentName}</strong>
-              </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-400 block text-[10px]">স্টুডেন্ট আইডি</span>
-                <strong className="font-mono text-slate-900 font-bold block">{request.studentId}</strong>
-              </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-400 block text-[10px]">হোয়াটসঅ্যাপ</span>
-                <strong className="font-mono text-slate-900 font-bold block truncate">{request.whatsapp}</strong>
-              </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-400 block text-[10px]">ইমেইল</span>
-                <strong className="text-slate-900 font-medium block truncate">{request.email}</strong>
-              </div>
-
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-400 block text-[10px]">যোগদানের তারিখ</span>
-                <span className="text-slate-800 font-medium block">{request.joiningDate || '—'}</span>
-              </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-400 block text-[10px]">কাজের সময়কাল</span>
-                <span className="text-slate-800 font-medium block">{request.durationWorked || '—'}</span>
-              </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-400 block text-[10px]">কাজ করেছেন কিনা</span>
-                <span className="text-slate-800 font-medium block">{request.hasWorked === 'yes' ? 'হ্যাঁ (কাজ করেছেন)' : 'না'}</span>
-              </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-400 block text-[10px]">আবেদনের তারিখ</span>
-                <span className="text-slate-800 font-medium block">{request.submissionDate}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Section 3: Assigned Team Leader & Trainer */}
-          <div className="bg-gradient-to-br from-teal-50 to-emerald-50/50 p-4 sm:p-5 rounded-2xl border border-teal-200 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-teal-950 text-xs sm:text-sm flex items-center gap-2">
-                <User className="w-4 h-4 text-teal-700" />
-                <span>আবেদনে নির্বাচিত টিম কর্মকর্তা:</span>
-              </span>
-              <span className="text-[10px] text-teal-800 bg-teal-100 font-bold px-2 py-0.5 rounded-full border border-teal-200">
-                দায়িত্বপ্রাপ্ত
+              <span className="text-xs font-semibold text-emerald-800">
+                {request.reasonCategory || 'Standard Refund'}
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              {/* Team Leader */}
-              <div className="bg-white p-3.5 rounded-xl border border-teal-100 shadow-2xs">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">
-                  দায়িত্বপ্রাপ্ত টিম লিডার (TL)
+            <div className="p-3.5 bg-zinc-50 rounded-lg border border-zinc-200 text-zinc-800 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">
+              {request.reasonDetail || 'No detailed reason provided.'}
+            </div>
+          </section>
+
+          {/* Section 2: Student Profile */}
+          <section className="space-y-2.5">
+            <div className="pb-2 border-b border-zinc-200">
+              <span className="font-bold text-zinc-950 text-xs sm:text-sm flex items-center gap-2">
+                <User className="w-4 h-4 text-emerald-700" />
+                <span>Student Profile & Platform Work History</span>
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 border border-zinc-200 rounded-lg text-xs">
+              <div className="p-3 sm:border-r sm:border-b border-zinc-200">
+                <span className="text-zinc-500 block text-[11px]">Student Name</span>
+                <strong className="text-zinc-950 font-semibold block truncate mt-0.5">{request.fullName || request.studentName}</strong>
+              </div>
+              <div className="p-3 sm:border-r sm:border-b border-zinc-200">
+                <span className="text-zinc-500 block text-[11px]">Student ID</span>
+                <strong className="font-mono tabular-nums text-zinc-950 font-bold block mt-0.5">{request.studentId}</strong>
+              </div>
+              <div className="p-3 sm:border-r sm:border-b border-zinc-200">
+                <span className="text-zinc-500 block text-[11px]">WhatsApp</span>
+                <strong className="font-mono tabular-nums text-zinc-950 font-semibold block truncate mt-0.5">{request.whatsapp}</strong>
+              </div>
+              <div className="p-3 sm:border-b border-zinc-200">
+                <span className="text-zinc-500 block text-[11px]">Email</span>
+                <strong className="text-zinc-900 font-medium block truncate mt-0.5">{request.email}</strong>
+              </div>
+
+              <div className="p-3 sm:border-r border-zinc-200">
+                <span className="text-zinc-500 block text-[11px]">Joining Date</span>
+                <span className="text-zinc-900 font-medium font-mono tabular-nums block mt-0.5">{request.joiningDate || '—'}</span>
+              </div>
+              <div className="p-3 sm:border-r border-zinc-200">
+                <span className="text-zinc-500 block text-[11px]">Duration Worked</span>
+                <span className="text-zinc-900 font-medium block mt-0.5">{request.durationWorked || '—'}</span>
+              </div>
+              <div className="p-3 sm:border-r border-zinc-200">
+                <span className="text-zinc-500 block text-[11px]">Completed Tasks</span>
+                <span className="text-zinc-900 font-medium block mt-0.5">{request.hasWorked === 'yes' ? 'Yes' : 'No'}</span>
+              </div>
+              <div className="p-3">
+                <span className="text-zinc-500 block text-[11px]">Submission Date</span>
+                <span className="text-zinc-900 font-medium font-mono tabular-nums block mt-0.5">{request.submissionDate}</span>
+              </div>
+            </div>
+          </section>
+
+          {/* Section 3: Team Officers */}
+          <section className="space-y-2.5">
+            <div className="pb-2 border-b border-zinc-200">
+              <span className="font-bold text-zinc-950 text-xs sm:text-sm flex items-center gap-2">
+                <User className="w-4 h-4 text-emerald-700" />
+                <span>Assigned Team Officers</span>
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 border border-zinc-200 rounded-lg text-xs">
+              <div className="p-3.5">
+                <span className="text-[11px] font-medium text-zinc-500 block mb-0.5">
+                  Team Leader (TL)
                 </span>
-                <div className="font-bold text-slate-900 text-sm">
-                  {request.teamLeaderName || 'নির্দিষ্ট করা নেই'}
+                <div className="font-bold text-zinc-950 text-sm">
+                  {request.teamLeaderName || 'Not specified'}
                 </div>
-                <div className="mt-1 text-slate-600 flex items-center justify-between gap-1">
-                  <span className="font-mono text-xs">{request.teamLeaderWhatsapp || 'নম্বর নেই'}</span>
+                <div className="mt-1.5 text-zinc-600 flex items-center justify-between gap-2">
+                  <span className="font-mono tabular-nums text-xs">{request.teamLeaderWhatsapp || 'No number'}</span>
                   {request.teamLeaderWhatsapp && (
                     <a
                       href={`https://wa.me/88${request.teamLeaderWhatsapp.replace(/[^0-9]/g, '')}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px]"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-[11px]"
                     >
-                      <Phone className="w-2.5 h-2.5" />
-                      <span>হোয়াটসঅ্যাপ</span>
+                      <Phone className="w-3 h-3" />
+                      <span>WhatsApp</span>
                     </a>
                   )}
                 </div>
               </div>
 
-              {/* Trainer */}
-              <div className="bg-white p-3.5 rounded-xl border border-teal-100 shadow-2xs">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">
-                  দায়িত্বপ্রাপ্ত টিম ট্রেইনার (Trainer)
+              <div className="p-3.5">
+                <span className="text-[11px] font-medium text-zinc-500 block mb-0.5">
+                  Team Trainer
                 </span>
-                <div className="font-bold text-slate-900 text-sm">
-                  {request.teamTrainerName || 'নির্দিষ্ট করা নেই'}
+                <div className="font-bold text-zinc-950 text-sm">
+                  {request.teamTrainerName || 'Not specified'}
                 </div>
-                <div className="mt-1 text-slate-600 flex items-center justify-between gap-1">
-                  <span className="font-mono text-xs">{request.teamTrainerWhatsapp || 'নম্বর নেই'}</span>
+                <div className="mt-1.5 text-zinc-600 flex items-center justify-between gap-2">
+                  <span className="font-mono tabular-nums text-xs">{request.teamTrainerWhatsapp || 'No number'}</span>
                   {request.teamTrainerWhatsapp && (
                     <a
                       href={`https://wa.me/88${request.teamTrainerWhatsapp.replace(/[^0-9]/g, '')}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px]"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-[11px]"
                     >
-                      <Phone className="w-2.5 h-2.5" />
-                      <span>হোয়াটসঅ্যাপ</span>
+                      <Phone className="w-3 h-3" />
+                      <span>WhatsApp</span>
                     </a>
                   )}
                 </div>
               </div>
             </div>
-          </div>
+          </section>
 
-          {/* Section 4: Admission Payment Details & Payment Screenshot */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
-            <span className="font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-2">
-              <Receipt className="w-4 h-4 text-emerald-600" />
-              <span>ভর্তির পেমেন্ট ও স্ক্রিনশট তথ্য:</span>
-            </span>
+          {/* Section 4: Admission Payment & Screenshot */}
+          <section className="space-y-3">
+            <div className="pb-2 border-b border-zinc-200">
+              <span className="font-bold text-zinc-950 text-xs sm:text-sm flex items-center gap-2">
+                <Receipt className="w-4 h-4 text-emerald-700" />
+                <span>Admission Payment & Screenshot Proof</span>
+              </span>
+            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                <span className="text-[10px] text-slate-400 block uppercase font-bold">পরিশোধিত ফি</span>
-                <strong className="text-sm font-black text-slate-900 font-mono block mt-0.5">
-                  ৳ {(request.paidAmount || request.amount || 0).toLocaleString('bn-BD')}
+            <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 border border-zinc-200 rounded-lg text-xs">
+              <div className="p-3">
+                <span className="text-[11px] text-zinc-500 block font-medium">Fee Paid</span>
+                <strong className="text-sm font-bold text-zinc-950 font-mono tabular-nums block mt-0.5">
+                  BDT {(request.paidAmount || request.amount || 0).toLocaleString('en-US')}
                 </strong>
               </div>
 
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                <span className="text-[10px] text-slate-400 block uppercase font-bold">পেমেন্ট মেথড</span>
-                <strong className="text-sm font-bold text-slate-900 block mt-0.5">
-                  {methodLabels[request.paidMethod || 'bkash'] || request.paidMethod || 'বিকাশ'}
+              <div className="p-3">
+                <span className="text-[11px] text-zinc-500 block font-medium">Payment Method</span>
+                <strong className="text-sm font-semibold text-zinc-950 block mt-0.5">
+                  {methodLabels[request.paidMethod || 'bkash'] || request.paidMethod || 'bKash'}
                 </strong>
               </div>
 
-              <div className="p-3 bg-emerald-50/80 rounded-xl border border-emerald-200">
-                <span className="text-[10px] text-emerald-800 block uppercase font-bold">ট্রানজেকশন আইডি (TrxID)</span>
-                <strong className="text-sm font-mono font-black text-emerald-900 block mt-0.5 tracking-wider">
-                  {request.paymentTransactionId || request.transactionId || 'প্রদান করা হয়নি'}
+              <div className="p-3 bg-emerald-50/40">
+                <span className="text-[11px] text-emerald-800 block font-medium">Transaction ID (TrxID)</span>
+                <strong className="text-sm font-mono tabular-nums font-bold text-emerald-900 block mt-0.5 tracking-wide break-all">
+                  {request.paymentTransactionId || request.transactionId || 'Not provided'}
                 </strong>
               </div>
             </div>
 
-            {/* Payment Screenshot Preview */}
             {request.paymentProofUrl ? (
-              <div className="space-y-2 pt-1">
-                <span className="text-xs font-semibold text-slate-700 block">পেমেন্টের স্ক্রিনশট:</span>
-                <div className="relative rounded-xl border border-slate-200 overflow-hidden bg-slate-50 group">
+              <div className="space-y-2">
+                <span className="text-xs font-semibold text-zinc-700 block">Payment Screenshot</span>
+                <div className="relative rounded-xl border border-zinc-200 overflow-hidden bg-zinc-50 group">
                   <img
                     src={request.paymentProofUrl}
-                    alt="পেমেন্টের স্ক্রিনশট"
+                    alt="Payment Screenshot"
                     className="w-full max-h-64 object-contain mx-auto cursor-pointer"
-                    onClick={() => { setZoomedImageUrl(request.paymentProofUrl || null); }}
+                    onClick={() => setZoomedImageUrl(request.paymentProofUrl || null)}
                   />
-                  <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-3 transition-opacity">
+                  <div className="absolute inset-0 bg-zinc-950/40 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-2.5 transition-opacity">
                     <button
-                      onClick={() => { setZoomedImageUrl(request.paymentProofUrl || null); }}
-                      className="px-3 py-1.5 rounded-lg bg-white text-slate-900 font-bold text-xs flex items-center gap-1.5 shadow-md cursor-pointer"
+                      type="button"
+                      onClick={() => setZoomedImageUrl(request.paymentProofUrl || null)}
+                      className="h-8 px-3 rounded-lg bg-white text-zinc-900 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Maximize2 className="w-3.5 h-3.5" />
-                      <span>বড় করে দেখুন</span>
+                      <span>Zoom In</span>
                     </button>
                     <a
                       href={request.paymentProofUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-md"
+                      className="h-8 px-3 rounded-lg bg-emerald-700 text-white font-semibold text-xs inline-flex items-center gap-1.5"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
-                      <span>নতুন ট্যাবে খুলুন</span>
+                      <span>Open in New Tab</span>
                     </a>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-500 text-xs">
-                কোনো পেমেন্ট স্ক্রিনশট সংযুক্ত করা হয়নি।
+              <div className="p-3 bg-zinc-50 rounded-lg border border-zinc-200 text-zinc-500 text-xs">
+                No payment screenshot attached.
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Section 5: Refund Payout Method & Amount */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
-            <span className="font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-2">
-              <CreditCard className="w-4 h-4 text-emerald-600" />
-              <span>রিফান্ড পাওয়ার তথ্য (Payout Details):</span>
-            </span>
+          {/* Section 5: Payout Details */}
+          <section className="space-y-2.5">
+            <div className="pb-2 border-b border-zinc-200">
+              <span className="font-bold text-zinc-950 text-xs sm:text-sm flex items-center gap-2">
+                <CreditCard className="w-4 h-4 text-emerald-700" />
+                <span>Payout Account Details</span>
+              </span>
+            </div>
 
-            <div className="p-3.5 bg-emerald-50/70 rounded-xl border border-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="p-4 bg-zinc-50 rounded-lg border border-zinc-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
-                <span className="text-xs text-slate-600 block">
-                  পেমেন্ট মেথড: <strong className="font-bold text-slate-900">{payoutMethodName}</strong>
+                <span className="text-xs text-zinc-600 block">
+                  Payout Method: <strong className="font-semibold text-zinc-950">{payoutMethodName}</strong>
                 </span>
-                <span className="text-xs text-slate-600 block mt-0.5">
-                  অ্যাকাউন্ট নম্বর: <strong className="font-mono font-bold text-slate-900 text-sm">{request.payoutAccount || request.paymentAccount}</strong>
+                <span className="text-xs text-zinc-600 block mt-0.5">
+                  Account Number:{' '}
+                  <strong className="font-mono tabular-nums font-bold text-zinc-950 text-sm">
+                    {request.payoutAccount || request.paymentAccount}
+                  </strong>
                   {request.payoutAccountType && (
-                    <span className="ml-1 text-[11px] text-slate-500 capitalize">({request.payoutAccountType})</span>
+                    <span className="ml-1 text-[11px] text-zinc-500 capitalize">({request.payoutAccountType})</span>
                   )}
                 </span>
               </div>
 
               <div className="text-left sm:text-right">
-                <span className="text-[10px] text-slate-500 uppercase block font-semibold">রিফান্ড প্রত্যাশিত পরিমাণ</span>
-                <span className="text-xl font-black text-emerald-800 font-mono">
-                  ৳ {request.amount.toLocaleString('bn-BD')}
+                <span className="text-[11px] text-zinc-500 block font-medium">Requested Refund Amount</span>
+                <span className="text-xl font-bold text-emerald-800 font-mono tabular-nums">
+                  BDT {request.amount.toLocaleString('en-US')}
                 </span>
               </div>
             </div>
 
             {request.bankDetails && (
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1 text-slate-700">
-                <span className="font-bold text-slate-900 block text-xs mb-1">ব্যাংক ট্রান্সফার বিস্তারিত:</span>
-                <div>অ্যাকাউন্ট হোল্ডার: <strong>{request.bankDetails.accountHolderName}</strong></div>
-                <div>ব্যাংক: <strong>{request.bankDetails.bankName}</strong> (শাখা: {request.bankDetails.branchName})</div>
-                <div>রাউটিং নম্বর: <strong>{request.bankDetails.routingNumber}</strong></div>
+              <div className="p-3.5 bg-white rounded-lg border border-zinc-200 text-xs space-y-1 text-zinc-700">
+                <span className="font-semibold text-zinc-950 block mb-1">Bank Transfer Details</span>
+                <div>Account Holder: <strong>{request.bankDetails.accountHolderName}</strong></div>
+                <div>Bank: <strong>{request.bankDetails.bankName}</strong> (Branch: {request.bankDetails.branchName})</div>
+                <div>Routing Number: <strong className="font-mono tabular-nums">{request.bankDetails.routingNumber}</strong></div>
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Section 5: Handwritten Application (হাতে লেখা দরখাস্ত) */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
-            <span className="font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-2">
-              <FileText className="w-4 h-4 text-emerald-600" />
-              <span>সংযুক্ত হাতে লেখা আবেদন পত্র:</span>
-            </span>
+          {/* Section 6: Handwritten Application */}
+          <section className="space-y-2.5">
+            <div className="pb-2 border-b border-zinc-200">
+              <span className="font-bold text-zinc-950 text-xs sm:text-sm flex items-center gap-2">
+                <FileText className="w-4 h-4 text-emerald-700" />
+                <span>Attached Handwritten Application Letter</span>
+              </span>
+            </div>
 
             {request.handwrittenApplicationUrl ? (
-              <div className="space-y-2">
-                <div className="relative rounded-xl border border-slate-200 overflow-hidden bg-slate-50 group">
+              <div className="space-y-1.5">
+                <div className="relative rounded-xl border border-zinc-200 overflow-hidden bg-zinc-50 group">
                   <img
                     src={request.handwrittenApplicationUrl}
-                    alt="হাতে লেখা দরখাস্ত"
+                    alt="Handwritten Application"
                     className="w-full max-h-72 object-contain mx-auto cursor-pointer"
                     onClick={() => setImageZoomed(true)}
                   />
-                  <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-3 transition-opacity">
+                  <div className="absolute inset-0 bg-zinc-950/40 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-2.5 transition-opacity">
                     <button
+                      type="button"
                       onClick={() => setImageZoomed(true)}
-                      className="px-3 py-1.5 rounded-lg bg-white text-slate-900 font-bold text-xs flex items-center gap-1.5 shadow-md"
+                      className="h-8 px-3 rounded-lg bg-white text-zinc-900 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Maximize2 className="w-3.5 h-3.5" />
-                      <span>বড় করে দেখুন</span>
+                      <span>Zoom In</span>
                     </button>
                     <a
                       href={request.handwrittenApplicationUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-md"
+                      className="h-8 px-3 rounded-lg bg-emerald-700 text-white font-semibold text-xs inline-flex items-center gap-1.5"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
-                      <span>নতুন ট্যাবে খুলুন</span>
+                      <span>Open in New Tab</span>
                     </a>
                   </div>
                 </div>
-                <span className="text-[11px] text-slate-500 block text-center">
-                  ছবিতে ক্লিক করে বড় করে পূর্ণ দরখাস্তটি পরীক্ষা করুন
+                <span className="text-[11px] text-zinc-500 block text-center">
+                  Click the image to inspect the full handwritten application
                 </span>
               </div>
             ) : (
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-500 text-xs">
-                কোনো হাতে লেখা আবেদন পত্র সংযুক্ত করা হয়নি।
+              <div className="p-3 bg-zinc-50 rounded-lg border border-zinc-200 text-zinc-500 text-xs">
+                No handwritten application letter attached.
               </div>
             )}
 
-            {/* Handwritten text note if typed */}
             {request.handwrittenApplicationNote && (
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-800">
-                <span className="font-bold text-slate-900 block text-xs mb-1">দরখাস্তের সারসংক্ষেপ / টেক্সট:</span>
+              <div className="p-3.5 bg-zinc-50 rounded-lg border border-zinc-200 text-xs text-zinc-800">
+                <span className="font-semibold text-zinc-950 block mb-1">Application Summary Note</span>
                 <p className="whitespace-pre-wrap">{request.handwrittenApplicationNote}</p>
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Section 6: Current Review Stage & Stage History */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
-            <span className="font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-2">
-              <Clock className="w-4 h-4 text-emerald-600" />
-              <span>বর্তমান পর্যালোচনার অবস্থা:</span>
-            </span>
+          {/* Section 7: Stage History */}
+          <section className="space-y-2.5">
+            <div className="pb-2 border-b border-zinc-200">
+              <span className="font-bold text-zinc-950 text-xs sm:text-sm flex items-center gap-2">
+                <Clock className="w-4 h-4 text-emerald-700" />
+                <span>Current Review Stage & Logs</span>
+              </span>
+            </div>
 
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
+            <div className="p-3.5 bg-zinc-50 rounded-lg border border-zinc-200 flex items-center justify-between gap-2 text-xs">
               <div>
-                <span className="text-slate-400 block text-[10px]">বর্তমান স্টেজ</span>
-                <strong className="text-slate-900 font-bold">{stageDef?.titleBn || request.currentStageId}</strong>
+                <span className="text-zinc-500 block text-[11px]">Current Stage</span>
+                <strong className="text-zinc-950 font-semibold">{stageDef?.titleEn || stageDef?.titleBn || request.currentStageId}</strong>
               </div>
               <div className="text-right">
-                <span className="text-slate-400 block text-[10px]">দায়িত্বপ্রাপ্ত টিম</span>
-                <strong className="text-slate-800 font-semibold">{stageDef?.responsibleRoleBn}</strong>
+                <span className="text-zinc-500 block text-[11px]">Responsible Team</span>
+                <strong className="text-zinc-900 font-semibold">{stageDef?.responsibleRoleEn || stageDef?.responsibleRoleBn}</strong>
               </div>
             </div>
 
             {request.stageLogs && request.stageLogs.length > 0 && (
-              <div className="space-y-1.5 pt-2">
-                <span className="text-slate-500 text-xs font-semibold block">রিভিউ লগ ও নোট:</span>
+              <div className="divide-y divide-zinc-200 border border-zinc-200 rounded-lg text-xs">
                 {request.stageLogs.map((log, idx) => (
-                  <div key={idx} className="p-2.5 bg-slate-50 rounded-lg border border-slate-100 text-xs space-y-0.5">
-                    <div className="flex items-center justify-between text-slate-700">
-                      <strong className="text-slate-900">{log.reviewedBy || log.reviewerRoleBn}</strong>
-                      <span className="text-slate-400 font-mono text-[10px]">{log.timestamp}</span>
+                  <div key={idx} className="p-3 space-y-0.5">
+                    <div className="flex items-center justify-between text-zinc-700">
+                      <strong className="text-zinc-950 font-semibold">{log.reviewedBy || log.reviewerRoleBn}</strong>
+                      <span className="text-zinc-500 font-mono tabular-nums text-[11px]">{log.timestamp}</span>
                     </div>
-                    {log.notes && <p className="text-slate-600">{log.notes}</p>}
+                    {log.notes && <p className="text-zinc-600">{log.notes}</p>}
                   </div>
                 ))}
               </div>
             )}
-          </div>
-
+          </section>
         </div>
 
-        {/* Modal Footer */}
-        <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2 shrink-0">
+        {/* Footer */}
+        <div className="px-5 py-3.5 bg-zinc-50 border-t border-zinc-200 flex items-center justify-end shrink-0">
           <button
+            type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+            className="h-9 px-5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
           >
-            বন্ধ করুন
+            Close
           </button>
         </div>
-
-      </motion.div>
+      </div>
 
       {/* Full Size Image Lightbox */}
-      <AnimatePresence>
-        {(imageZoomed || zoomedImageUrl) && (
-          <div 
-            className="fixed inset-0 z-60 bg-black/80 flex items-center justify-center p-4 backdrop-blur-xs cursor-pointer"
-            onClick={() => {
-              setImageZoomed(false);
-              setZoomedImageUrl(null);
-            }}
-          >
-            <div className="relative max-w-4xl max-h-[90vh] bg-white p-3 rounded-2xl shadow-2xl overflow-auto" onClick={(e) => e.stopPropagation()}>
-              <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
-                <span className="text-xs font-bold text-slate-800">পূর্ণাঙ্গ ছবি ভিউ</span>
-                <button
-                  onClick={() => {
-                    setImageZoomed(false);
-                    setZoomedImageUrl(null);
-                  }}
-                  className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              <img
-                src={zoomedImageUrl || request.handwrittenApplicationUrl || ''}
-                alt="পূর্ণ ছবি"
-                className="max-h-[80vh] w-auto mx-auto object-contain rounded-xl"
-              />
+      {(imageZoomed || zoomedImageUrl) && (
+        <div
+          className="fixed inset-0 z-60 bg-zinc-950/80 flex items-center justify-center p-4 backdrop-blur-[2px] cursor-pointer"
+          onClick={() => {
+            setImageZoomed(false);
+            setZoomedImageUrl(null);
+          }}
+        >
+          <div className="relative max-w-4xl max-h-[90vh] bg-white p-3.5 rounded-2xl shadow-lg border border-zinc-200 overflow-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-zinc-200">
+              <span className="text-xs font-bold text-zinc-900">Full-Size Image View</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setImageZoomed(false);
+                  setZoomedImageUrl(null);
+                }}
+                className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 cursor-pointer"
+                aria-label="Close lightbox"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
+            <img
+              src={zoomedImageUrl || request.handwrittenApplicationUrl || ''}
+              alt="Full view"
+              className="max-h-[80vh] w-auto mx-auto object-contain rounded"
+            />
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </div>
   );
 };
